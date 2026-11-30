@@ -74,6 +74,54 @@ Known issues:
   button has focus.
 - The out-of-view notice waits for the camera to stop, which can take up to 1.5 seconds.
 
+### Spatial Captions
+
+Location: [`spatial-captions/index.html`](spatial-captions/index.html)
+
+Two people talk in a room while you turn around. There is no audio. Captions can follow you with a delay, stay
+locked to your view, or sit next to whoever is speaking. Arrows and words point to speakers and sounds that are out
+of view. A transcript below the scene has the same words, and you can play from any line.
+
+Criteria it shows, from the accepted text as of November 20, 2026:
+
+- **Captions:**
+  - captions for scripted material;
+  - the source of each sound, and its direction when out of view;
+  - speakers and sound types told apart;
+  - captions on by default, and set up before starting;
+  - captions turned on or off at any time;
+  - captions stable long enough to read while you turn.
+- **Caption formatting:** cap height from 0.7°, consistent apparent size, lines of about 36 characters, a solid
+  background by default, a sans serif font by default, placement in the central view with a slight shift toward the
+  speaker, and options for size, font, color, background, speaker names, follow speed, snapping range and height.
+
+It also draws on the W3C Immersive Captions Community Group's draft,
+[Recommendations for accessible captions in 360 degree video](https://w3c.github.io/immersive-captions/). That draft
+is not a W3C Standard. From it come the three placement options, names only when the speaker changes, sound captions
+on by default, up to three captions at once, a transcript you can jump around in, and playback at 1x, 0.75x and 0.5x.
+
+Not shown: live captions, other languages, platform caption settings, choosing what to caption in a busy scene,
+accuracy review, fading objects that hide captions, and caption latency, which needs real audio.
+
+Testing so far, in one desktop browser, on November 30, 2026:
+
+| Check | Result |
+| --- | --- |
+| Tab order through all controls and links | Logical order, focus always visible, wraps to the top |
+| Automated accessibility check (axe 4.14.1), light and dark at 1280 pixels, light at 320 | No violations found. This does not show conformance |
+| Contrast of the scene labels | Not measured by axe. Light text on a dark panel, checked by eye only |
+| Page reflow at 320 and 640 pixels wide | No horizontal scrolling |
+| Reduced motion | Not tested. The code checks the setting and jumps instead of gliding |
+| Screen readers, including "Read new captions to screen readers" | Not tested |
+| Real browser zoom, touch screens, headsets and other browsers | Not tested |
+
+Known issues:
+
+- Caption sizes are angles in a 60° view squeezed into a small window. Captions never go below 12 pixels, so in small
+  or zoomed-in windows, the smaller sizes look the same.
+- When a source is out of view in "Next to whoever is speaking", its caption waits at the edge of the view and can
+  cover part of the scene.
+
 ## Ideas for more demos
 
 The ideas are ordered by how much a demo adds over text, how well a browser can show the idea, and how many
@@ -93,8 +141,8 @@ document: needs that are essential for full access but not yet widely implemente
 | 4 | Describe what is around me | Press a key to hear what is in view, or browse the room by area, like headings on a web page. | Audio Descriptions (on demand is experimental); Interactive Elements (experimental) |
 | 5 | Notification manager | Urgent and minor alerts arrive together. Set their position and timing, and review the ones you missed. | Notifications; Multimodality |
 
-Spatial captions is the suggested starting point. Its two sections hold about 20 criteria. Several have numbers that
-can be measured, such as a minimum cap height of 0.7 degrees and lines of roughly 36 characters.
+Spatial captions was the suggested starting point, and a first version is now built. See
+[Spatial Captions](#spatial-captions) above.
 
 ### Build next
 
@@ -167,7 +215,7 @@ Feedback from disabled people matters most. Where possible, include people with 
 
 ## How to run a demo
 
-The current demo needs an internet connection, because it loads the A-Frame 3D library from a content delivery
+The demos need an internet connection, because they load the A-Frame 3D library from a content delivery
 network. With Python installed, run this from the `demos` folder:
 
 ```shell

@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spatial Captions</title>
+<style>
+  /* Layout: header, a 3D stage with captions drawn over it, view and playback controls, caption settings,
+     a transcript, then what the demo covers and its limits. System fonts only, so the page makes no font requests. */
+  :root {
+    --bg: #f2f5f9;
+    --surface: #ffffff;
+    --fg: #141a26;
+    --muted: #485268;
+    --line: #cfd6e2;
+    --chip: #e6eaf2;
+    --focus: #1d4fd7;
+    --link: #1d4fd7;
+    --sel: #0a6a5f;
+    --sel-bg: #dff3ef;
+    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10141c;
+      --surface: #181e29;
+      --fg: #e8ecf3;
+      --muted: #a3aec2;
+      --line: #2b3445;
+      --chip: #232b3a;
+      --focus: #8db4ff;
+      --link: #8db4ff;
+      --sel: #5fd3c4;
+      --sel-bg: #14302d;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10141c;
+    --surface: #181e29;
+    --fg: #e8ecf3;
+    --muted: #a3aec2;
+    --line: #2b3445;
+    --chip: #232b3a;
+    --focus: #8db4ff;
+    --link: #8db4ff;
+    --sel: #5fd3c4;
+    --sel-bg: #14302d;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 15px/1.55 var(--font-body);
+    padding-block: 28px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 960px; margin-inline: auto; display: flex; flex-direction: column; gap: 28px; }
+  section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  h1 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2rem); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance; }
+  h2 { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 0; }
+  h3 { margin: 0; font: 600 0.95rem var(--font-body); }
+  p { margin: 0; max-width: 68ch; }
+  a { color: var(--link); text-underline-offset: 2px; }
+  a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .lede { color: var(--muted); font-size: 1rem; }
+  .lede + .lede { margin-top: 8px; }
+  .note { color: var(--muted); font-size: 0.9rem; }
+  header .note { margin-bottom: 12px; }
+
+  /* 3D stage. The canvas and everything drawn over it is hidden from assistive technology.
+     The transcript below carries the same words. */
+  .stage { position: relative; aspect-ratio: 4 / 3; background: #2a3247; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; touch-action: pan-y; cursor: grab; user-select: none; }
+  @media (min-width: 561px) { .stage { aspect-ratio: 16 / 9; } }
+  @media (min-width: 720px) { .stage { max-height: max(240px, calc(100vh - 200px)); } }
+  .stage a-scene[embedded] { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage .a-enter-vr, .stage .a-enter-ar, .stage .a-orientation-modal { display: none !important; }
+
+  .tag {
+    position: absolute; z-index: 2; left: 0; top: 0;
+    background: rgba(10, 14, 22, 0.78); color: #e8ecf3;
+    font: 500 0.75rem var(--font-mono);
+    padding: 2px 8px; border-radius: 4px;
+    pointer-events: none; white-space: nowrap;
+  }
+  .chip {
+    position: absolute; z-index: 2; left: 10px; top: 10px;
+    font: 500 0.78rem var(--font-mono); color: #e8ecf3;
+    background: rgba(10, 14, 22, 0.78); border-radius: 4px; padding: 3px 9px;
+  }
+
+  /* Captions. Size is set in script from the cap height in degrees. */
+  .cl {
+    position: absolute; z-index: 4; left: 0; top: 0;
+    max-width: min(36ch, calc(100% - 12px));
+    padding: 0.12em 0.45em 0.18em;
+    border-radius: 0.25em;
+    line-height: 1.3;
+    color: #ffffff;
+    pointer-events: none;
+    text-align: left;
+  }
+  .stage[data-bg="solid"] .cl { background: #000000; }
+  .stage[data-bg="translucent"] .cl { background: rgba(0, 0, 0, 0.55); }
+  .stage[data-bg="none"] .cl {
+    background: none;
+    text-shadow: 0 0 2px #000, 0 0 2px #000, 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+  }
+  .cl .who { font-weight: 700; }
+  .cl .sfx { font-style: italic; }
+  .cl .dir { display: inline-flex; align-items: center; gap: 0.25em; margin-right: 0.4em; font-weight: 700; }
+  .cl .dir svg { width: 1.1em; height: 1.1em; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Controls under the scene */
+  .controls { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    appearance: none; font: inherit; color: var(--fg); cursor: pointer;
+    background: var(--surface); border: 2px solid var(--line); border-radius: 6px;
+    min-height: 44px; padding: 6px 14px;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .btn.primary { border-color: var(--sel); background: var(--sel-bg); font-weight: 600; min-width: 6.5em; }
+  .clock { font: 500 0.9rem var(--font-mono); color: var(--muted); }
+
+  /* Settings */
+  .panels { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .panels { grid-template-columns: 1fr 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .panel h3 { font: 600 0.78rem var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+  .panel legend { float: left; width: 100%; font-weight: 600; padding: 4px 0 0; }
+  .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 6px; cursor: pointer; }
+  .opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--focus); cursor: pointer; }
+  .opt input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .panel .note { font-size: 0.85rem; }
+
+  #status { font-size: 1.05rem; font-weight: 500; min-height: 1.6em; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+  /* Transcript */
+  .transcript { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .transcript button {
+    appearance: none; font: inherit; color: var(--fg); text-align: left; cursor: pointer; width: 100%;
+    background: var(--surface); border: 2px solid var(--line); border-left-width: 6px; border-radius: 6px;
+    min-height: 44px; padding: 6px 10px;
+    display: grid; grid-template-columns: 3.2rem 1fr auto; gap: 8px; align-items: baseline;
+  }
+  .transcript button:hover { border-color: var(--muted); }
+  .transcript button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .transcript .t { font: 500 0.82rem var(--font-mono); color: var(--muted); }
+  .transcript .w { font-weight: 700; }
+  .transcript .s { font-style: italic; }
+  .transcript .now {
+    font: 500 0.72rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--sel); visibility: hidden;
+  }
+  .transcript li[aria-current="true"] button { border-color: var(--sel); background: var(--sel-bg); }
+  .transcript li[aria-current="true"] .now { visibility: visible; }
+
+  /* Criteria */
+  .crit { display: grid; grid-template-columns: 1fr; gap: 0 28px; margin: 0; }
+  @media (min-width: 720px) { .crit { grid-template-columns: 1fr 1fr; } }
+  .crit > div { border-top: 1px solid var(--line); padding: 10px 0 12px; min-width: 0; }
+  .crit dt { font-weight: 600; }
+  .crit dt .sc { display: block; font: 500 0.8rem var(--font-mono); color: var(--muted); }
+  .crit dd { margin: 2px 0 0; color: var(--muted); font-size: 0.92rem; max-width: 60ch; }
+  .limits { margin: 0; padding-left: 1.2em; max-width: 72ch; }
+  .limits li + li { margin-top: 6px; }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; color: var(--muted); font-size: .9rem; }
+  .site-footer p { margin: 0; }
+  .footer-links { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/aframe@1.6.0/dist/aframe-v1.6.0.min.js"></script>
+</head>
+<body>
+
+<main class="wrap">
+  <header>
+    <p class="note"><strong>Draft for discussion.</strong> The Accessibility in the Metaverse Working Group has not approved this demo.</p>
+    <h1>Spatial Captions</h1>
+    <p class="lede">Rosa and Kofi are getting a room ready for a meetup. Rosa is in front of you, Kofi is behind you, and there is a door to your left and a phone behind you. The scene has no sound. It shows what the captions would look like.</p>
+    <p class="lede">Choose <strong>Play</strong>, then turn with the buttons under the scene or by dragging across it. Watch how the captions follow you and point to whoever is out of view. Change the caption settings at any time, including before you start.</p>
+  </header>
+
+  <section aria-labelledby="scene-h">
+    <h2 id="scene-h">Scene</h2>
+    <div class="stage" id="stage" aria-hidden="true" data-bg="solid">
+      <a-scene id="scene" embedded
+        vr-mode-ui="enabled: false"
+        loading-screen="enabled: false"
+        device-orientation-permission-ui="enabled: false"
+        keyboard-shortcuts="enterVR: false"
+        renderer="antialias: true"
+        background="color: #2a3247">
+        <a-entity id="cam" camera="fov: 60" position="0 1.6 0"></a-entity>
+        <a-entity light="type: ambient; color: #cdd7ec; intensity: 0.8"></a-entity>
+        <a-entity light="type: directional; color: #ffffff; intensity: 0.8" position="2 4 3"></a-entity>
+        <a-entity geometry="primitive: circle; radius: 7.2; segments: 64" rotation="-90 0 0" material="color: #1f2738; roughness: 1"></a-entity>
+        <a-entity geometry="primitive: cylinder; radius: 7.2; height: 3.6; openEnded: true; segmentsRadial: 64" position="0 1.8 0" material="color: #343e58; side: back; roughness: 1"></a-entity>
+      </a-scene>
+      <div class="chip" id="facing">Facing front</div>
+    </div>
+
+    <div class="controls">
+      <div class="group" role="group" aria-label="Turn">
+        <button type="button" class="btn" data-turn="-45">Turn left</button>
+        <button type="button" class="btn" data-turn="45">Turn right</button>
+        <button type="button" class="btn" data-turn="180">Turn around</button>
+        <button type="button" class="btn" data-turn="front">Face the front</button>
+      </div>
+      <div class="group" role="group" aria-label="Playback">
+        <button type="button" class="btn primary" id="play">Play</button>
+        <button type="button" class="btn" id="restart">Restart</button>
+        <span class="clock" id="clock">0:00 / 0:38</span>
+      </div>
+    </div>
+    <p class="note">Each turn button turns you 45 degrees. Dragging across the scene also turns you. The scene starts paused, so you can set up the captions first. It plays in a loop.</p>
+    <p id="status" role="status" aria-live="polite">Paused. Captions are on.</p>
+    <div class="sr-only" id="srcap" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="set-h">
+    <h2 id="set-h">Caption settings</h2>
+    <form id="settings" class="panels" onsubmit="return false">
+      <div class="panel">
+        <h3>Captions</h3>
+        <label class="opt"><input type="checkbox" name="on" checked> Show captions</label>
+        <label class="opt"><input type="checkbox" name="sfx" checked> Caption sounds, such as knocking</label>
+        <label class="opt"><input type="checkbox" name="sr"> Read new captions to screen readers</label>
+        <fieldset>
+          <legend>Playback speed</legend>
+          <label class="opt"><input type="radio" name="rate" value="1" checked> 1x</label>
+          <label class="opt"><input type="radio" name="rate" value="0.75"> 0.75x</label>
+          <label class="opt"><input type="radio" name="rate" value="0.5"> 0.5x</label>
+        </fieldset>
+        <fieldset>
+          <legend>Captions on screen at once</legend>
+          <label class="opt"><input type="radio" name="count" value="1"> 1</label>
+          <label class="opt"><input type="radio" name="count" value="2" checked> 2</label>
+          <label class="opt"><input type="radio" name="count" value="3"> 3</label>
+        </fieldset>
+        <fieldset>
+          <legend>Keep captions up after the sound ends</legend>
+          <label class="opt"><input type="radio" name="linger" value="0"> No extra time</label>
+          <label class="opt"><input type="radio" name="linger" value="1" checked> 1 second</label>
+          <label class="opt"><input type="radio" name="linger" value="3"> 3 seconds</label>
+        </fieldset>
+      </div>
+
+      <div class="panel">
+        <h3>Placement</h3>
+        <fieldset>
+          <legend>Position</legend>
+          <label class="opt"><input type="radio" name="mode" value="follow" checked> Follow me, with a delay</label>
+          <label class="opt"><input type="radio" name="mode" value="head"> Locked to my view</label>
+          <label class="opt"><input type="radio" name="mode" value="anchor"> Next to whoever is speaking</label>
+        </fieldset>
+        <fieldset>
+          <legend>Follow speed</legend>
+          <label class="opt"><input type="radio" name="speed" value="slow"> Slow</label>
+          <label class="opt"><input type="radio" name="speed" value="medium" checked> Medium</label>
+          <label class="opt"><input type="radio" name="speed" value="fast"> Fast</label>
+          <label class="opt"><input type="radio" name="speed" value="jump"> Jump</label>
+        </fieldset>
+        <fieldset>
+          <legend>Turn this far before captions follow</legend>
+          <label class="opt"><input type="radio" name="snap" value="10"> 10°</label>
+          <label class="opt"><input type="radio" name="snap" value="20" checked> 20°</label>
+          <label class="opt"><input type="radio" name="snap" value="35"> 35°</label>
+        </fieldset>
+        <fieldset>
+          <legend>Height</legend>
+          <label class="opt"><input type="radio" name="vpos" value="12" checked> Low</label>
+          <label class="opt"><input type="radio" name="vpos" value="5"> Middle</label>
+          <label class="opt"><input type="radio" name="vpos" value="-6"> High</label>
+        </fieldset>
+        <label class="opt"><input type="checkbox" name="lean" checked> Shift slightly toward the speaker</label>
+        <p class="note">Follow speed and the turning distance apply to "Follow me". The shift applies to the first two positions. Height applies to all three, but next to the speaker only while the speaker is out of view. When your system asks for reduced motion, captions and the view jump instead of gliding.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Speakers and sounds</h3>
+        <fieldset>
+          <legend>Speaker names</legend>
+          <label class="opt"><input type="radio" name="names" value="all" checked> On every caption</label>
+          <label class="opt"><input type="radio" name="names" value="change"> Only when the speaker changes</label>
+          <label class="opt"><input type="radio" name="names" value="off"> Off</label>
+        </fieldset>
+        <label class="opt"><input type="checkbox" name="color" checked> A different color for each speaker</label>
+        <fieldset>
+          <legend>Direction when the source is out of view</legend>
+          <label class="opt"><input type="radio" name="dir" value="words" checked> Arrow and words</label>
+          <label class="opt"><input type="radio" name="dir" value="arrow"> Arrow only</label>
+          <label class="opt"><input type="radio" name="dir" value="off"> Off</label>
+        </fieldset>
+        <p class="note">Try names off with color on. Color alone means remembering who is which color, and some people cannot tell the colors apart.</p>
+      </div>
+
+      <div class="panel">
+        <h3>Text</h3>
+        <fieldset>
+          <legend>Size (height of a capital letter)</legend>
+          <label class="opt"><input type="radio" name="size" value="0.7"> 0.7°</label>
+          <label class="opt"><input type="radio" name="size" value="1"> 1°</label>
+          <label class="opt"><input type="radio" name="size" value="1.5" checked> 1.5°</label>
+          <label class="opt"><input type="radio" name="size" value="2"> 2°</label>
+          <label class="opt"><input type="radio" name="size" value="3"> 3°</label>
+        </fieldset>
+        <p class="note" id="sizenote">Sizes are angles in the scene's 60° view.</p>
+        <fieldset>
+          <legend>Font</legend>
+          <label class="opt"><input type="radio" name="font" value="sans" checked> Sans serif</label>
+          <label class="opt"><input type="radio" name="font" value="serif"> Serif</label>
+          <label class="opt"><input type="radio" name="font" value="mono"> Monospace</label>
+        </fieldset>
+        <fieldset>
+          <legend>Background</legend>
+          <label class="opt"><input type="radio" name="bg" value="solid" checked> Solid</label>
+          <label class="opt"><input type="radio" name="bg" value="translucent"> See-through</label>
+          <label class="opt"><input type="radio" name="bg" value="none"> None, outlined text</label>
+        </fieldset>
+        <p class="note">Only the solid background keeps the same contrast over every part of the scene.</p>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="tr-h">
+    <h2 id="tr-h">Transcript</h2>
+    <p class="note" id="tr-note">The same words as the captions, with where each sound comes from. Choose a line to play from there.</p>
+    <ol class="transcript" id="transcript" aria-describedby="tr-note"></ol>
+  </section>
+
+  <section aria-labelledby="crit-h">
+    <h2 id="crit-h">What this demo covers</h2>
+
+    <h3 id="msf-h">MSF XR Accessibility Guidelines</h3>
+    <p class="note">These come from the Captions and Caption formatting sections of the v2.0 draft of the Metaverse Standards Forum (MSF) <a href="https://docs.google.com/document/d/1wRHflVnJhRqZh6IvVAbWZGm0qXrkcJ2RxdRNaQjsMdY/edit?usp=sharing">XR Accessibility Guidelines working document</a>, as accepted on November 20, 2026. Suggested edits still under review are left out. The names below are short summaries. The working document has the full wording.</p>
+    <dl class="crit" aria-labelledby="msf-h">
+      <div><dt><span class="sc">Captions</span>Captions for prerecorded or scripted material</dt><dd>Every line of speech and every sound in the scene has a caption.</dd></div>
+      <div><dt><span class="sc">Captions</span>Identify the source, and its direction when out of view</dt><dd>Names and colors say who is speaking. When the source is out of view, an arrow and words such as "behind you, right" say which way to turn.</dd></div>
+      <div><dt><span class="sc">Captions</span>Distinguish speakers and sound types</dt><dd>Each speaker has a name and a color. Sounds are in brackets and italics, such as [Knocking at the door].</dd></div>
+      <div><dt><span class="sc">Captions</span>Set captions up before starting, or have them on by default</dt><dd>Captions are on when the page opens, and the scene stays paused until you choose Play.</dd></div>
+      <div><dt><span class="sc">Captions</span>Turn captions on or off at any time</dt><dd>"Show captions" works while the scene plays.</dd></div>
+      <div><dt><span class="sc">Captions</span>Visible and stable long enough to read, even when you move your head</dt><dd>"Follow me" holds the captions still until you turn past a set distance. Captions can stay up for extra time, and playback can be slowed.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Minimum cap height of 0.7 degrees</dt><dd>Size is set as the angle of a capital letter, from 0.7° up to 3°.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Consistent depth and scale</dt><dd>Captions keep the same apparent size in every position, including next to a speaker who is farther away.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Short lines, roughly 36 characters</dt><dd>Each caption wraps at 36 characters, so none runs past two lines.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Avoid covering important elements</dt><dd>The height setting moves captions off the speakers. This is only a partial example.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Contrast of at least 4.5:1, with a solid background recommended</dt><dd>The default is a solid black background. White and colored caption text on it is above 10:1. You can compare see-through and outlined text.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Legible font, preferably sans serif</dt><dd>Sans serif is the default. Serif and monospace are there to compare.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>Within the central field of view, slightly toward the speaker</dt><dd>"Follow me" and "Locked to my view" keep captions near the center, and can shift them up to 8° toward the speaker.</dd></div>
+      <div><dt><span class="sc">Caption formatting</span>User options for customizing captions</dt><dd>Size, font, color, background, speaker names and direction, follow speed, turning distance (the snapping range) and height. Opacity when hidden behind objects is not included.</dd></div>
+    </dl>
+
+    <h3 id="w3c-h">W3C Immersive Captions Community Group</h3>
+    <p class="note">These come from <a href="https://w3c.github.io/immersive-captions/">Recommendations for accessible captions in 360 degree video</a>, an editor's draft by the Immersive Captions Community Group. It is not a W3C Standard, and the group has moved this work to the Accessible Platform Architectures (APA) Working Group. The MSF guidelines list it as a reference. The draft is about 360-degree video, so applying it to an interactive scene is our interpretation.</p>
+    <dl class="crit" aria-labelledby="w3c-h">
+      <div><dt><span class="sc">Headlocked and Non-Headlocked Options</span>Keep captions in view, with options</dt><dd>The group mostly preferred captions that stay in your field of view, with limited movement and room to customize. All three positions are here.</dd></div>
+      <div><dt><span class="sc">Captions Anchoring</span>Captions next to the speaker</dt><dd>"Next to whoever is speaking" places each caption above its source. Out of view, it waits at the edge of the view with an arrow.</dd></div>
+      <div><dt><span class="sc">Speaker Identification</span>Names before captions, or only when the speaker changes</dt><dd>Both are options. Color is offered too, and the draft notes that color alone is not enough.</dd></div>
+      <div><dt><span class="sc">Additional Audio Source Identification</span>Arrows toward sounds, and sounds captioned by default</dt><dd>Arrows point the way to turn. Sound captions are on by default and can be turned off.</dd></div>
+      <div><dt><span class="sc">Interactive Captions and Transcript View</span>Several lines, a transcript, and slower playback</dt><dd>Up to three captions at once, a transcript you can jump around in, and playback at 1x, 0.75x and 0.5x.</dd></div>
+      <div><dt><span class="sc">Vestibular Disorders</span>Let people control motion</dt><dd>Follow speed includes a "Jump" setting with no gliding, and the system reduced motion setting turns off all gliding.</dd></div>
+    </dl>
+
+    <h3 id="wcag-h">WCAG 2.2</h3>
+    <p class="note">These link to the W3C Understanding page for each Web Content Accessibility Guidelines (WCAG) 2.2 success criterion. They apply to this web page, not to the scene as XR content.</p>
+    <dl class="crit" aria-labelledby="wcag-h">
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html">2.1.1 Keyboard</a></dt><dd>Turning, playback, settings and the transcript all work from the keyboard.</dd></div>
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html">2.2.2 Pause, Stop, Hide</a></dt><dd>The scene starts paused, and Play changes to Pause while it runs.</dd></div>
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html">2.5.7 Dragging Movements</a></dt><dd>Turning by dragging also has buttons.</dd></div>
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html">1.4.1 Use of Color</a></dt><dd>Names and brackets also tell speakers and sounds apart. The current transcript line is marked "Now" as well as by color.</dd></div>
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html">4.1.3 Status Messages</a></dt><dd>Playback, turning and setting changes are announced. New captions can be announced too, if you turn that on.</dd></div>
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html">2.3.3 Animation from Interactions</a></dt><dd>Turning and caption movement jump instead of gliding when the system asks for reduced motion.</dd></div>
+      <div><dt><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">2.5.8 Target Size (Minimum)</a></dt><dd>Every button and setting has a target at least 44px high.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="lim-h">
+    <h2 id="lim-h">Limitations</h2>
+    <ul class="limits">
+      <li>This is a flat-screen web page, not a headset experience. Turning with buttons or a mouse is not the same as turning your head, and following captions feel different in a headset.</li>
+      <li>Sizes are angles in the scene's 60° view, which this page squeezes into a window much smaller than a headset's view. So 0.7° looks smaller here than it would in a headset. Captions never go below 12 pixels, so in small or zoomed-in windows the smaller sizes all look the same. The size note under Text says when this happens.</li>
+      <li>There is no audio, so caption timing against real speech is not shown. The 70 millisecond target for caption latency in both sources cannot be shown without it.</li>
+      <li>Not shown: live captions, captions in another language, platform caption settings, choosing what to caption in a busy scene, reviewing captions for accuracy, and fading objects that hide captions.</li>
+      <li>The script is original and fictional. Rosa, Kofi and Sam are not real people.</li>
+      <li>It shows one possible technique for each criterion. It is not the only way to meet them, and it is not evidence that any product conforms.</li>
+    </ul>
+  </section>
+
+  <p><a href="../../">Back to the site home page</a></p>
+</main>
+
+<footer class="site-footer wrap">
+  <p>© 2026 Metaverse Standards Forum, Inc. Text is under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and code under the <a href="https://github.com/MetaverseStandards/Accessibility-in-the-Metaverse/blob/main/LICENSE">MIT License</a>. MSF logos are trademarks of the Metaverse Standards Forum.</p>
+  <ul class="footer-links" role="list">
+    <li><a href="https://metaverse-standards.org/privacy-policy">Privacy Policy</a></li>
+    <li><a href="https://metaverse-standards.org/terms-of-use/">Terms of Use</a></li>
+    <li><a href="https://metaverse-standards.org/about/logos-trademarks-and-guidelines/">Logos and Trademarks</a></li>
+  </ul>
+</footer>
+
+<script>
+(function () {
+  var RAD = Math.PI / 180;
+  var VFOV = 60;          // the camera's vertical field of view, in degrees
+  var CAP = 0.7;          // cap height as a share of font size, roughly, for common sans serif fonts
+  function wrap(d) { return ((d + 180) % 360 + 360) % 360 - 180; }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // Sound sources. Bearing b is degrees clockwise from the front; r is distance in meters.
+  var SRC = {
+    rosa:  { name: 'Rosa',  speech: true,  b: -30,  r: 4,  top: 1.75, color: '#ffd34d' },
+    kofi:  { name: 'Kofi',  speech: true,  b: 150,  r: 3.4,  top: 1.85, color: '#6fd6ff' },
+    door:  { name: 'Door',  speech: false, b: -95,  r: 6.85, top: 2.25 },
+    phone: { name: 'Phone', speech: false, b: -160, r: 2.6,  top: 0.95 }
+  };
+  // Script: start time and duration in seconds.
+  var CUES = [
+    { s: 0.5,  d: 3.2, src: 'rosa',  text: 'Is everyone here yet? We start in five minutes.' },
+    { s: 4.2,  d: 3.4, src: 'kofi',  text: 'Still waiting on Sam. I’m setting up chairs back here.' },
+    { s: 8.2,  d: 2.0, src: 'door',  text: '[Knocking at the door]' },
+    { s: 10.6, d: 2.8, src: 'rosa',  text: 'That might be Sam. Can you get the door?' },
+    { s: 13.8, d: 2.6, src: 'kofi',  text: 'My hands are full. Give me a second.' },
+    { s: 17.0, d: 2.4, src: 'phone', text: '[Phone ringing]' },
+    { s: 19.8, d: 2.4, src: 'kofi',  text: 'That’s my phone. Oh, it’s Sam.' },
+    { s: 22.6, d: 3.2, src: 'kofi',  text: 'Sam is running late. They say start without them.' },
+    { s: 26.4, d: 1.8, src: 'rosa',  text: 'Then who’s knocking?' },
+    { s: 28.8, d: 2.0, src: 'door',  text: '[Louder knocking]' },
+    { s: 31.2, d: 2.4, src: 'kofi',  text: 'Not my turn. You get the door.' },
+    { s: 33.6, d: 2.2, src: 'rosa',  text: 'Fine. Hold on, I’m coming!' }
+  ];
+  var LOOP = 38;
+  var prevSpeaker = null;
+  CUES.forEach(function (c) {
+    c.e = c.s + c.d;
+    var src = SRC[c.src];
+    c.speech = src.speech;
+    if (c.speech) { c.showName = c.src !== prevSpeaker; prevSpeaker = c.src; }
+  });
+
+  var scene = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var cam = document.getElementById('cam');
+  var facingChip = document.getElementById('facing');
+  var statusEl = document.getElementById('status');
+  var srcap = document.getElementById('srcap');
+  var clockEl = document.getElementById('clock');
+  var playBtn = document.getElementById('play');
+  var form = document.getElementById('settings');
+  var sizeNote = document.getElementById('sizenote');
+  var trList = document.getElementById('transcript');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function make(tagName, attrs, parent) {
+    var el = document.createElement(tagName);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+  function say(msg) { statusEl.textContent = msg; }
+  function fmt(t) { t = Math.floor(t); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+  function where(src) {
+    var b = wrap(src.b);
+    var side = b < 0 ? 'left' : 'right';
+    if (Math.abs(b) < 15) return 'in front';
+    if (Math.abs(b) > 110) return 'behind, ' + side;
+    return 'front ' + side;
+  }
+
+  // Build the scene: two people, a door and a phone, each with a ring that lights while it makes sound.
+  Object.keys(SRC).forEach(function (key) {
+    var src = SRC[key];
+    var pos = (Math.sin(src.b * RAD) * src.r).toFixed(3) + ' 0 ' + (-Math.cos(src.b * RAD) * src.r).toFixed(3);
+    var root = make('a-entity', { position: pos, rotation: '0 ' + (-src.b) + ' 0' }, scene);
+    if (key === 'rosa') {
+      make('a-entity', { geometry: 'primitive: cylinder; radius: 0.3; height: 1.3; segmentsRadial: 24', material: 'color: #c9961c; roughness: 0.7', position: '0 0.65 0' }, root);
+      make('a-entity', { geometry: 'primitive: sphere; radius: 0.2', material: 'color: #e8c48a; roughness: 0.7', position: '0 1.52 0' }, root);
+    } else if (key === 'kofi') {
+      make('a-entity', { geometry: 'primitive: box; width: 0.6; height: 1.4; depth: 0.35', material: 'color: #2a8fb8; roughness: 0.7', position: '0 0.7 0' }, root);
+      make('a-entity', { geometry: 'primitive: sphere; radius: 0.21', material: 'color: #8a5a3c; roughness: 0.7', position: '0 1.62 0' }, root);
+    } else if (key === 'door') {
+      make('a-entity', { geometry: 'primitive: box; width: 1.2; height: 2.2; depth: 0.12', material: 'color: #7a5233; roughness: 0.8', position: '0 1.1 0' }, root);
+      make('a-entity', { geometry: 'primitive: sphere; radius: 0.06', material: 'color: #d9c27a', position: '0.45 1.05 0.1' }, root);
+    } else {
+      make('a-entity', { geometry: 'primitive: box; width: 0.9; height: 0.75; depth: 0.6', material: 'color: #5b4a3a; roughness: 0.8', position: '0 0.375 0' }, root);
+      make('a-entity', { geometry: 'primitive: box; width: 0.18; height: 0.04; depth: 0.3', material: 'color: #e04f4f', position: '0 0.77 0' }, root);
+    }
+    src.ring = make('a-entity', {
+      geometry: 'primitive: ring; radiusInner: 0.55; radiusOuter: 0.68; segmentsTheta: 48',
+      material: 'shader: flat; color: #ffffff; side: double',
+      rotation: '-90 0 0', position: '0 0.02 ' + (key === 'door' ? '0.6' : '0')
+    }, root);
+    src.tag = make('div', { 'class': 'tag', hidden: '' }, stage);
+    src.tag.textContent = src.name;
+  });
+  function addGrid() {
+    var grid = new AFRAME.THREE.GridHelper(14, 14, 0x56658a, 0x3a465f);
+    grid.position.y = 0.01;
+    scene.object3D.add(grid);
+  }
+  if (scene.hasLoaded) addGrid(); else scene.addEventListener('loaded', addGrid);
+
+  // Transcript: one button per line, which plays from that point.
+  var trItems = CUES.map(function (c, i) {
+    var src = SRC[c.src];
+    var li = make('li', {}, trList);
+    var btn = make('button', { type: 'button' }, li);
+    make('span', { 'class': 't' }, btn).textContent = fmt(c.s);
+    var body = make('span', {}, btn);
+    if (c.speech) {
+      make('span', { 'class': 'w' }, body).textContent = src.name + ': ';
+      body.appendChild(document.createTextNode(c.text));
+    } else {
+      make('span', { 'class': 's' }, body).textContent = c.text;
+    }
+    body.appendChild(document.createTextNode(' (' + (c.speech ? '' : 'from the ' + src.name.toLowerCase() + ', ') + where(src) + ')'));
+    make('span', { 'class': 'now', 'aria-hidden': 'true' }, btn).textContent = 'Now';
+    btn.addEventListener('click', function () {
+      seek(c.s - 0.3);
+      say('Jumped to ' + fmt(c.s) + '. ' + (playing ? 'Playing.' : 'Paused. Choose Play to continue.'));
+    });
+    return li;
+  });
+
+  // Settings
+  var S = {};
+  var version = 0;
+  function readSettings() {
+    var fd = new FormData(form);
+    ['on', 'sfx', 'sr', 'lean', 'color'].forEach(function (k) { S[k] = fd.has(k); });
+    ['rate', 'count', 'linger', 'snap', 'vpos', 'size'].forEach(function (k) { S[k] = parseFloat(fd.get(k)); });
+    ['mode', 'speed', 'names', 'dir', 'font', 'bg'].forEach(function (k) { S[k] = fd.get(k); });
+    stage.setAttribute('data-bg', S.bg);
+    version++;
+    updateSizeNote();
+  }
+  readSettings();
+  form.addEventListener('change', function (e) {
+    readSettings();
+    var el = e.target;
+    var label = el.closest('label').textContent.trim();
+    if (el.type === 'checkbox') say(label + ': ' + (el.checked ? 'on' : 'off') + '.');
+    else say(el.closest('fieldset').querySelector('legend').textContent + ': ' + label + '.');
+  });
+
+  var FONTS = {
+    sans: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    mono: "ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace"
+  };
+  function focal() { return (stage.clientHeight / 2) / Math.tan(VFOV / 2 * RAD); }
+  // Text never goes below 12 CSS pixels, so it stays readable in small windows and grows with browser zoom.
+  var MIN_PX = 12;
+  function trueFontPx() { return S.size * RAD * focal() / CAP; }
+  function fontPx() { return Math.max(MIN_PX, trueFontPx()); }
+  function updateSizeNote() {
+    var perDeg = focal() * Math.tan(RAD);
+    var msg = 'Sizes are angles in the scene’s 60° view. In this window, 1° is about ' +
+      perDeg.toFixed(1) + ' pixels, so a ' + S.size + '° capital letter is about ' + (S.size * perDeg).toFixed(1) + ' pixels tall.';
+    if (trueFontPx() < MIN_PX) msg += ' That is too small to read here, so captions are drawn at the ' + MIN_PX + '-pixel minimum instead.';
+    sizeNote.textContent = msg;
+  }
+  if (window.ResizeObserver) new ResizeObserver(function () { updateSizeNote(); version++; }).observe(stage);
+
+  // Playback
+  var t = 0, playing = false, announced = -1;
+  function seek(to) {
+    t = clamp(to, 0, LOOP - 0.01);
+    announced = -1;
+    CUES.forEach(function (c, i) { if (c.s < t) announced = i; });
+  }
+  playBtn.addEventListener('click', function () {
+    playing = !playing;
+    playBtn.textContent = playing ? 'Pause' : 'Play';
+    say(playing ? 'Playing.' : 'Paused.');
+  });
+  document.getElementById('restart').addEventListener('click', function () {
+    seek(0);
+    say('Restarted. ' + (playing ? 'Playing.' : 'Paused.'));
+  });
+
+  // View: turning only, around the spot where you stand.
+  var view = { b: 0 }, goal = { b: 0 };
+  function inViewAt(b, at) {
+    var halfH = Math.atan((stage.clientWidth / 2) / focal()) / RAD;
+    return Math.abs(wrap(b - at)) < halfH - 4;
+  }
+  function facingText(b) {
+    var d = Math.round(wrap(b));
+    return d === 0 ? 'the front' : (Math.abs(d) === 180 ? 'the back' : Math.abs(d) + '° ' + (d < 0 ? 'left' : 'right'));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-turn]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var v = btn.getAttribute('data-turn');
+      if (v === 'front') goal.b = Math.round(goal.b / 360) * 360;
+      else goal.b += parseFloat(v);
+      var seen = Object.keys(SRC).filter(function (k) { return inViewAt(SRC[k].b, goal.b); }).map(function (k) { return SRC[k].name; });
+      say('Facing ' + facingText(goal.b) + '. In view: ' + (seen.length ? seen.join(', ') : 'nothing') + '.');
+    });
+  });
+  var drag = null;
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    drag = { x: e.clientX, b: goal.b };
+    stage.style.cursor = 'grabbing';
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    goal.b = drag.b - (e.clientX - drag.x) * 0.25;
+  });
+  function endDrag() {
+    if (!drag) return;
+    var moved = Math.abs(goal.b - drag.b) > 0.5;
+    drag = null;
+    stage.style.cursor = '';
+    if (moved) say('Facing ' + facingText(goal.b) + '.');
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Caption lines currently drawn.
+  var lines = [];       // { cue, el, dir, dw }
+  var drawnKey = '';
+  var capB = 0, chasing = false, lean = 0;
+  var ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+
+  function buildLines(ids) {
+    lines.forEach(function (l) { l.el.remove(); });
+    lines = ids.map(function (i) {
+      var c = CUES[i], src = SRC[c.src];
+      var el = make('div', { 'class': 'cl' }, stage);
+      el.style.fontSize = fontPx().toFixed(2) + 'px';
+      el.style.fontFamily = FONTS[S.font];
+      el.style.color = (S.color && c.speech) ? src.color : '#ffffff';
+      var dir = make('span', { 'class': 'dir', hidden: '' }, el);
+      dir.innerHTML = ARROW;
+      var dw = make('span', {}, dir);
+      var named = c.speech && (S.names === 'all' || (S.names === 'change' && c.showName));
+      if (named) {
+        make('span', { 'class': 'who' }, el).textContent = src.name + ': ';
+      }
+      make('span', { 'class': c.speech ? '' : 'sfx' }, el).textContent = c.text;
+      return { cue: c, src: src, el: el, dir: dir, dw: dw, svg: dir.firstChild, state: '' };
+    });
+  }
+
+  function updateDirection(l, halfH) {
+    var rel = wrap(l.src.b - view.b);
+    var out = Math.abs(rel) > halfH - 4;
+    var st = (S.dir === 'off' || !out) ? 'none' : (rel < 0 ? 'L' : 'R') + (Math.abs(rel) > 110 ? 'B' : '') + S.dir;
+    if (st === l.state) return;
+    l.state = st;
+    if (st === 'none') { l.dir.hidden = true; return; }
+    l.dir.hidden = false;
+    l.svg.style.transform = rel < 0 ? '' : 'scaleX(-1)';
+    l.dw.hidden = S.dir !== 'words';
+    l.dw.textContent = (Math.abs(rel) > 110 ? 'behind you, ' : '') + (rel < 0 ? 'left' : 'right');
+  }
+
+  function placeGroup(els, x, yTop, w, h) {
+    var y = clamp(yTop, 6, Math.max(6, h - 6 - groupHeight(els)));
+    els.forEach(function (el) {
+      var half = el.offsetWidth / 2;
+      var lx = clamp(x, half + 6, w - half - 6);
+      el.style.transform = 'translate(' + (lx - half).toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      y += el.offsetHeight + 4;
+    });
+  }
+  function groupHeight(els) {
+    return els.reduce(function (s, el) { return s + el.offsetHeight + 4; }, -4);
+  }
+
+  // Per frame: turn the view, advance the script, draw captions, tags and speaking rings.
+  var last = performance.now();
+  var curIdx = -2, clockText = '', chipText = '';
+  function frame(now) {
+    var dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    var calm = reduce.matches;
+
+    view.b += (goal.b - view.b) * (calm || drag ? 1 : Math.min(1, dt * 6));
+    cam.object3D.rotation.set(0, -view.b * RAD, 0);
+
+    if (playing) {
+      t += dt * S.rate;
+      if (t >= LOOP) { t -= LOOP; announced = -1; }
+    }
+
+    var w = stage.clientWidth, h = stage.clientHeight, cx = w / 2, cy = h / 2, f = focal();
+    var halfH = Math.atan((w / 2) / f) / RAD;
+
+    // New captions for screen readers, if asked for.
+    for (var i = announced + 1; i < CUES.length && CUES[i].s <= t; i++) {
+      announced = i;
+      var c = CUES[i];
+      if (playing && S.on && S.sr && (c.speech || S.sfx)) {
+        srcap.textContent = c.speech ? SRC[c.src].name + ': ' + c.text : c.text + ', from the ' + SRC[c.src].name.toLowerCase();
+      }
+    }
+
+    // Which captions are showing.
+    var ids = [];
+    if (S.on) {
+      CUES.forEach(function (c, i) {
+        if (c.s <= t && t < c.e + S.linger && (c.speech || S.sfx)) ids.push(i);
+      });
+      ids = ids.slice(-S.count);
+    }
+    var key = ids.join(',') + '|' + version;
+    if (key !== drawnKey) { buildLines(ids); drawnKey = key; }
+    lines.forEach(function (l) { updateDirection(l, halfH); });
+
+    // Where the captions go.
+    var kf = (calm || S.speed === 'jump') ? 1 : Math.min(1, dt * ({ slow: 1.5, medium: 4, fast: 10 })[S.speed]);
+    if (S.mode === 'head' || S.mode === 'anchor') { capB = view.b; chasing = false; }
+    else {
+      var diff = view.b - capB;
+      if (!chasing && Math.abs(diff) > S.snap) chasing = true;
+      if (chasing) {
+        capB += diff * kf;
+        if (Math.abs(view.b - capB) < 0.5) { capB = view.b; chasing = false; }
+      }
+    }
+    if (lines.length && S.mode !== 'anchor') {
+      var newest = lines[lines.length - 1];
+      var leanGoal = S.lean ? clamp(wrap(newest.src.b - capB), -8, 8) : 0;
+      lean += (leanGoal - lean) * (calm ? 1 : Math.min(1, dt * 4));
+      var rel = clamp(wrap(capB + lean - view.b), -75, 75);
+      var x = cx + Math.tan(rel * RAD) * f;
+      var y = cy + Math.tan(S.vpos * RAD) * f;
+      var els = lines.map(function (l) { return l.el; });
+      placeGroup(els, x, y - groupHeight(els) / 2, w, h);
+    } else if (lines.length) {
+      // Next to the source: group lines by source, place each group above it, or at the edge when out of view.
+      var groups = {};
+      lines.forEach(function (l) { (groups[l.cue.src] = groups[l.cue.src] || []).push(l.el); });
+      var rects = Object.keys(groups).map(function (k) {
+        var src = SRC[k], els = groups[k];
+        var gh = groupHeight(els);
+        var gw = els.reduce(function (m, el) { return Math.max(m, el.offsetWidth); }, 0);
+        var r = wrap(src.b - view.b);
+        var z = src.r * Math.cos(r * RAD);
+        var gx, gy;
+        if (Math.abs(r) < halfH - 4 && z > 0.2) {
+          gx = cx + src.r * Math.sin(r * RAD) / z * f;
+          gy = cy - (src.top + 0.2 - 1.6) / z * f - gh;
+        } else {
+          gx = r < 0 ? gw / 2 + 6 : w - gw / 2 - 6;
+          gy = cy + Math.tan(S.vpos * RAD) * f - gh / 2;
+        }
+        return { els: els, x: gx, y: gy, w: gw, h: gh };
+      });
+      rects.sort(function (a, b) { return a.y - b.y; });
+      rects.forEach(function (a, i) {
+        for (var j = 0; j < i; j++) {
+          var b = rects[j];
+          if (Math.abs(a.x - b.x) < (a.w + b.w) / 2 && a.y < b.y + b.h + 6) a.y = b.y + b.h + 6;
+        }
+        placeGroup(a.els, a.x, a.y, w, h);
+      });
+    }
+
+    // Name tags at each source's feet, and rings that light while it makes sound.
+    Object.keys(SRC).forEach(function (k) {
+      var src = SRC[k];
+      var r = wrap(src.b - view.b);
+      var z = src.r * Math.cos(r * RAD);
+      if (Math.abs(r) < halfH && z > 0.2) {
+        src.tag.hidden = false;
+        var tx = cx + src.r * Math.sin(r * RAD) / z * f;
+        var ty = cy + 1.6 / z * f + 4;
+        var half = src.tag.offsetWidth / 2;
+        src.tag.style.transform = 'translate(' + (clamp(tx, half + 4, w - half - 4) - half).toFixed(1) + 'px,' + Math.min(ty, h - src.tag.offsetHeight - 4).toFixed(1) + 'px)';
+      } else {
+        src.tag.hidden = true;
+      }
+      var sounding = CUES.some(function (c) { return c.src === k && c.s <= t && t < c.e; });
+      if (src.ring.object3D) src.ring.object3D.visible = sounding;
+    });
+
+    // Clock, facing readout and the current transcript line.
+    var ct = fmt(t) + ' / ' + fmt(LOOP);
+    if (ct !== clockText) { clockEl.textContent = ct; clockText = ct; }
+    var ft = 'Facing ' + facingText(view.b);
+    if (ft !== chipText) { facingChip.textContent = ft; chipText = ft; }
+    var idx = -1;
+    CUES.forEach(function (c, i) { if (c.s <= t) idx = i; });
+    if (idx !== curIdx) {
+      trItems.forEach(function (li, i) { if (i === idx) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current'); });
+      curIdx = idx;
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
