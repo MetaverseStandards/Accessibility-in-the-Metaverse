@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Audio Descriptions: Predetermined – Guidelines prototype</title>
+<!-- Generated page: edit the files in content/ or template.html, then run build.py. -->
+<style>
+  :root { --bg: #f2f5f9; --surface: #fff; --fg: #141a26; --muted: #485268; --line: #cfd6e2; --link: #1d4fd7; --note: #e6eaf2; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #10141c; --surface: #181e29; --fg: #e8ecf3; --muted: #a3aec2; --line: #2b3445; --link: #8db4ff; --note: #232b3a; color-scheme: dark; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  .wrap { max-width: 46rem; margin-inline: auto; padding: 1.5rem 1rem 4rem; overflow-wrap: break-word; }
+  .banner { border: 2px solid var(--link); border-radius: 8px; padding: .75rem 1rem; background: var(--surface); margin: 0; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 1.5rem 0 .5rem; }
+  h2 { font-size: 1.3rem; line-height: 1.3; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 .25rem; }
+  article h2 { margin-top: 0; }
+  p { margin: .5rem 0; }
+  a { color: var(--link); text-underline-offset: .15em; }
+  a.term { text-decoration-style: dotted; text-decoration-thickness: 2px; }
+  a:focus-visible, article:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+  article { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1rem 0; scroll-margin-top: 1rem; }
+  article > span[id] { scroll-margin-top: 2rem; }
+  article:target, article:has(> span:target) { border: 3px solid var(--link); }
+  .meta { color: var(--muted); margin: .1rem 0; }
+  .note { background: var(--note); border-radius: 6px; padding: .6rem .8rem; }
+  .index { columns: 14rem; padding-left: 1.2rem; }
+  .index li { padding-block: .15rem; }
+  .key { margin: 0; }
+  .key div { margin: .35rem 0; }
+  .key dt { font-weight: 600; display: inline; }
+  .key dt::after { content: ": "; }
+  .key dd { display: inline; margin: 0; }
+  .skip { position: absolute; left: -999rem; }
+  .skip:focus { position: static; }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; color: var(--muted); font-size: .9rem; }
+  .site-footer p { margin: 0; }
+  .footer-links { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+  .nav { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .nav a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+  .crumbs { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; color: var(--muted); }
+  .crumbs li + li::before { content: "›"; padding: 0 .5rem; }
+  .statement { background: var(--surface); border-left: 6px solid var(--link); margin: 1rem 0; padding: .5rem 1rem; font-size: 1.1rem; }
+  .flag { display: inline-block; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--note); border: 1px dashed var(--muted); border-radius: 4px; padding: 0 .4rem; vertical-align: middle; }
+  .level { font-size: 1.4rem; font-weight: 700; margin: .25rem 0 .75rem; }
+  h2.small { font-size: 1.05rem; margin: 0 0 .25rem; }
+  .note ul { margin: .25rem 0; }
+  table { border-collapse: collapse; margin: .75rem 0; background: var(--surface); }
+  caption { text-align: left; font-weight: 600; padding-bottom: .35rem; }
+  th, td { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  .hint { display: block; font-weight: 400; color: var(--muted); font-size: .9rem; }
+  .scroll { overflow-x: auto; }
+  .scroll:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+  .crit li { margin: .5rem 0; }
+  .pager { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 2rem; }
+  code { font-size: .95em; }
+  .site-footer p + p { margin-top: .5rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="wrap">
+<header><p class="banner"><strong>Throwaway prototype for discussion.</strong> Structure, IDs, levels and layout have not been approved by the Accessibility in the Metaverse Working Group. <a href="../../../">Back to the site home page</a></p>
+<nav aria-label="Prototype"><ul class="nav" role="list"><li><a href="index.html">Prototype home</a></li><li><a href="section-audio-descriptions.html">Audio Descriptions</a></li><li><a href="levels.html">Levels compared</a></li><li><a href="example-cosmonious-high.html">Example: Cosmonious High</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb"><ol class="crumbs"><li>Understanding</li><li>Multimodal Feedback</li><li><a href="section-audio-descriptions.html">Audio Descriptions</a></li><li><span aria-current="page">Predetermined</span></li></ol></nav>
+<h1>Audio Descriptions: Predetermined</h1>
+<p class="meta">Criterion ID: <code>audio-descriptions-predetermined</code> (prototype only)</p>
+<blockquote class="statement"><p>The application offers <a class="term" href="../../glossary/index.html#audio-description">audio descriptions</a> that describe the visual content for predetermined content (e.g. 360 video, cinematics).</p></blockquote>
+
+<h2>Level <span class="flag">illustrative, not reviewed</span></h2>
+<p class="level">Basic</p>
+<table>
+<caption>Review inputs behind the level (illustrative, not reviewed)</caption>
+<thead><tr><th scope="col">Input</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><th scope="row">Reach<span class="hint">How many people it helps</span></th><td>Medium</td></tr><tr><th scope="row">Impact<span class="hint">How much it matters to the people it helps</span></th><td>High</td></tr><tr><th scope="row">Cost<span class="hint">How much effort it takes to build</span></th><td>Low to medium</td></tr><tr><th scope="row">Implemented<span class="hint">Whether any product does it yet</span></th><td>Yes</td></tr><tr><th scope="row">Testable<span class="hint">Whether a tester can give a clear pass or fail</span></th><td>Yes</td></tr></tbody>
+</table>
+<p>Version 1.0 label: Requirement. <a href="levels.html">Compare the two systems</a>.</p>
+<h2>Tags <span class="flag">copied from the section, not reviewed</span></h2>
+<dl class="key"><div><dt>Access need</dt><dd>Hearing, Cognitive</dd></div><div><dt>Platform</dt><dd>Not recorded</dd></div><div><dt>Responsibility</dt><dd>Developer</dd></div></dl>
+<h2>References <span class="flag">copied from the section, not reviewed</span></h2>
+<ul><li><a href="https://www.w3.org/WAI/media/av/description/">W3C: Description of Visual Information</a></li><li><a href="https://xraccess.org/towards-building-accessible-virtual-worlds-xr-for-all-and-vrsight/">Towards Building Accessible Virtual Worlds: XR for All and VRSight</a></li><li><a href="https://dl.acm.org/doi/abs/10.1145/3597638.3608381">Beyond Audio Description: Exploring 360° Video Accessibility with Blind and Low Vision Users Through Collaborative Creation</a></li><li><a href="https://ceal.cs.columbia.edu/rad/">The Racing Auditory Display (RAD) | CEAL</a></li><li><a href="https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/111#implementation-guidelines">Xbox Accessibility Guidelines</a></li><li><a href="https://adp.acb.org/draft-guidance-gaming-ad-now-open-public-comment">ADP Gaming Project</a></li></ul>
+<h2>Examples that meet this criterion</h2>
+<ul><li><a href="example-cosmonious-high.html">Cosmonious High</a></li></ul>
+
+<h2>Feedback</h2>
+<p><a href="https://docs.google.com/forms/d/e/1FAIpQLScDzfwDg7QkALQpBUcLN0_e98N1JuW69kF8vFD1XDPMyIB57w/viewform">Send feedback on this criterion</a> through the group's feedback form. Please name the criterion ID.</p>
+<nav aria-label="Criteria in this section"><ul class="pager" role="list"><li>Next: <a href="criterion-audio-descriptions-triggered.html">Triggered</a></li></ul></nav>
+</main>
+<footer class="site-footer">
+  <p>© 2026 Metaverse Standards Forum, Inc. Text is under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and code under the <a href="https://github.com/MetaverseStandards/Accessibility-in-the-Metaverse/blob/main/LICENSE">MIT License</a>. MSF logos are trademarks of the Metaverse Standards Forum.</p>
+  <p>Built using Claude, an AI model made by Anthropic. Criterion statements are copied from the working document; levels, review values and notes were drafted with Claude and have not been reviewed.</p>
+  <ul class="footer-links" role="list">
+    <li><a href="https://metaverse-standards.org/privacy-policy">Privacy Policy</a></li>
+    <li><a href="https://metaverse-standards.org/terms-of-use/">Terms of Use</a></li>
+    <li><a href="https://metaverse-standards.org/about/logos-trademarks-and-guidelines/">Logos and Trademarks</a></li>
+  </ul>
+</footer>
+</div>
+</body>
+</html>
