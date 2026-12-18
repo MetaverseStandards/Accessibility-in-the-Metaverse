@@ -229,8 +229,9 @@ Everything this group publishes must model the accessibility it argues for.
 ## Workflow
 
 - `main` must always be publishable. Use branches for unfinished work.
-- For now, maintainers can push finished work straight to `main` without a PR. Everyone else uses a PR. Return to PRs
-  for everyone once other people contribute regularly, or once the guidelines site publishes from `main`.
+- For now, maintainers can push small fixes straight to `main`. Larger changes, such as a prototype, a migration batch
+  or a change to the site structure, go through a pull request so there is a visible record. A maintainer can merge
+  their own PR without a second review. Everyone else uses a PR. Turn on required reviews once the site is stable.
 - Ask before pushing, opening PRs, publishing anything externally, or changing repo settings. This is a shared
   MSF organization repo.
 - Every content change should be traceable to an issue, a PR, or a commit message that explains it. User-facing
