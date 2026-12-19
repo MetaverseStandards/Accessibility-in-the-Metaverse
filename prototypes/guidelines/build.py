@@ -176,7 +176,11 @@ class Glossary:
             d = t["definitionFrom"]
             name = self.sources[d["source"]]["name"]
             if "quote" in t:
-                text, source = f"“{t['quote']}”", f"Quoted from the {name}"
+                the = "the " if d["source"] == "msf" else ""
+                origin = f", from {t['quoteOrigin']}" if "quoteOrigin" in t else ""
+                text, source = f"“{t['quote']}”", f"Quoted from {the}{name}{origin}"
+                if t.get("notes"):
+                    source += ". The glossary adds a draft note on XR"
             else:
                 text = " ".join([f"Uses the {name} definition of “{d['label']}”.", *t.get("notes", [])[:1]])
                 source = "The glossary entry links to the definition"

@@ -24,6 +24,7 @@
       "aliases": ["assistive technologies", "AT"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-assistive-technologies", "label": "assistive technology" },
+      "quote": "hardware and/or software that acts as a user agent, or along with a mainstream user agent, to provide functionality to meet the requirements of users with disabilities that go beyond those offered by mainstream user agents",
       "notes": ["WCAG's definition relies on user agents. Open question: how should it apply when assistive technology is part of a headset's operating system, or built into an application?"],
       "related": [{ "source": "wcag2ict", "ref": "applying-user-agent-to-non-web-documents-and-software", "label": "applying \"user agent\" to non-web software" }]
     },
@@ -33,6 +34,7 @@
       "aliases": ["audio descriptions"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-audio-descriptions", "label": "audio description" },
+      "quote": "narration added to the soundtrack to describe important visual details that cannot be understood from the main soundtrack alone",
       "notes": ["WCAG's definition is about a soundtrack. An XR application may not have a fixed soundtrack, so a description may be triggered by what a person does or what is near them."]
     },
     {
@@ -50,6 +52,7 @@
       "aliases": ["caption"],
       "relationship": "adopted",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-captions", "label": "captions" },
+      "quote": "synchronized visual and/or text alternative for both speech and non-speech audio information needed to understand the media content",
       "related": [{ "source": "wcag3", "ref": "dfn-captions", "label": "captions" }]
     },
     {
@@ -57,6 +60,7 @@
       "term": "contrast ratio",
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-contrast-ratio", "label": "contrast ratio" },
+      "quote": "(L1 + 0.05) / (L2 + 0.05), where L1 is the relative luminance of the lighter of the colors, and L2 is the relative luminance of the darker of the colors.",
       "notes": ["Open question: what should be measured when lighting, transparency or a real-world background changes the colors a person sees?"]
     },
     {
@@ -65,6 +69,7 @@
       "aliases": ["CSS pixels"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-css-pixels", "label": "CSS pixel" },
+      "quote": "visual angle of about 0.0213 degrees",
       "notes": ["A CSS pixel is a visual angle of about 0.0213 degrees, so 48 CSS pixels is about 1 degree. It is not the same as a pixel of the headset's display or a pixel of an image, so do not write \"pixel\" without saying which."],
       "related": [{ "source": "msf", "ref": "71/", "label": "pixel (element of an image)" }]
     },
@@ -84,6 +89,7 @@
       "aliases": ["dragging movements"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-dragging-movements", "label": "dragging movement" },
+      "quote": "an operation where the pointer engages with an element on the down-event and the element (or a representation of its position) follows the pointer until an up-event",
       "notes": ["Open question: should moving an object held by a hand, controller or gaze count as dragging?"]
     },
     {
@@ -98,7 +104,8 @@
       "term": "immersive",
       "relationship": "adopted",
       "definitionFrom": { "source": "msf", "ref": "54/", "label": "immersive" },
-      "quote": "creating the illusion of being inside a computer-generated scene"
+      "quote": "creating the illusion of being inside a computer-generated scene",
+      "quoteOrigin": "ISO/IEC 19775-1 (X3D)"
     },
     {
       "id": "interactive-element",
@@ -117,6 +124,7 @@
       "term": "live",
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-live", "label": "live" },
+      "quote": "information captured from a real-world event and transmitted to the receiver with no more than a broadcast delay",
       "notes": ["WCAG's definition is about real-world events. Open question: do speech between avatars and events that happen only in a virtual world count as live?"]
     },
     {
@@ -125,6 +133,7 @@
       "aliases": ["pointer"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-pointer-inputs", "label": "pointer input" },
+      "quote": "input from a device that can target a specific coordinate (or set of coordinates) on a screen, such as a mouse, pen, or touch contact",
       "notes": ["WCAG's definition is about coordinates on a screen. In XR, pointer input may also come from a ray, hand, controller or gaze aimed into three-dimensional space.", "Conflict: in the MSF Glossary, pointer means a location and direction in the virtual world, not the input itself. These guidelines do not use it that way."],
       "related": [{ "source": "msf", "ref": "72/", "label": "pointer" }]
     },
@@ -134,6 +143,7 @@
       "aliases": ["programmatically determinable"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-programmatically-determinable", "label": "programmatically determined" },
+      "quote": "determined by software from author-supplied data provided in a way that different user agents, including assistive technologies, can extract and present this information to users in different modalities",
       "notes": ["Open question: which platform accessibility services count for XR, and what applies where a platform does not have one?"]
     },
     {
@@ -141,6 +151,7 @@
       "term": "single pointer",
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-single-pointer", "label": "single pointer" },
+      "quote": "an input modality that only targets a single point on the page/screen at a time – such as a mouse, single finger on a touch screen, or stylus.",
       "notes": ["WCAG's definition is about one point on a page or screen. In XR, this may be one hand, controller, ray or gaze used on its own."]
     },
     {
@@ -149,6 +160,7 @@
       "aliases": ["targets", "hit target"],
       "relationship": "adopted-note",
       "definitionFrom": { "source": "wcag22", "ref": "dfn-targets", "label": "target" },
+      "quote": "region of the display that will accept a pointer action, such as the interactive area of a user interface component",
       "notes": ["WCAG's definition is about a region of the display. In XR, a target may be a three-dimensional volume whose apparent size changes with distance."]
     },
     {

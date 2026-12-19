@@ -22,9 +22,10 @@ Open `site/index.html` to see the pages, or `site/criteria.html` to go straight 
 
 ## Known limits
 
-- **Most tooltips can't show a definition yet.** Only 6 of the 18 glossary terms have their own definition or a quote.
-  The rest adopt WCAG or MSF definitions, which the glossary links to but doesn't copy. Their tooltips say whose
-  definition is used and add our note, if there is one.
+- **One tooltip has no definition.** "Head-mounted display" only says whose definition it uses. See the
+  [glossary README](../glossary/README.md).
+- **Quoted WCAG definitions are written for the web.** Some don't fit XR well. Their tooltips say that the glossary
+  has a draft note, but don't show it.
 - **Tag filters work by section, not by criterion.** The working document records tags once per section.
 - **There is no level or platform filter.** Only three criteria have a drafted level, and these sections record no platform.
 - **Glossary links add many Tab stops** to the criteria page, mostly for the word "application".
@@ -76,12 +77,13 @@ as "a typical target is one to two lines", add the term's ID to the criterion: `
 
 On 18 December 2026:
 
-- All 69 pages, light mode, at 1280, 640 and 320px wide, and dark mode at 1280px: axe-core 4.14.1, reflow and text
-  spacing. No problems were found.
-- Tooltips: up to six on every page at each of those sizes. All opened and stayed inside the window. Hover, moving onto
+- All 69 pages and the two glossary prototype pages, light mode, at 1280, 640 and 320px wide, and dark mode at 1280px:
+  axe-core 4.14.1, reflow and text spacing. No problems were found.
+- Tooltips: one per term on every page at each of those sizes. All opened and stayed inside the window. Hover, moving onto
   the tooltip, Esc and keyboard focus were tried by hand on one criterion page.
 - Filters: each group, combined groups, search, no matches, clearing, and starting from a shared address.
-- Keyboard: the criteria page only. All 178 Tab stops showed a visible outline, in a sensible order.
+- Keyboard: the criteria page only. All 178 Tab stops showed a visible outline, in a sensible order. This was before the
+  WCAG credit added three links to the footer.
 - Links: no broken ones found. Four outside pages (two on ACM, one each on IGN and Fandom) refuse automated checks and need
   opening by hand.
 - Every criterion statement matches the working document export word for word.
