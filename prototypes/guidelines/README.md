@@ -82,8 +82,7 @@ On 18 December 2026:
 - Tooltips: one per term on every page at each of those sizes. All opened and stayed inside the window. Hover, moving onto
   the tooltip, Esc and keyboard focus were tried by hand on one criterion page.
 - Filters: each group, combined groups, search, no matches, clearing, and starting from a shared address.
-- Keyboard: the criteria page only. All 178 Tab stops showed a visible outline, in a sensible order. This was before the
-  WCAG credit added three links to the footer.
+- Keyboard: the criteria page only. All 181 Tab stops showed a visible outline, in a sensible order.
 - Links: no broken ones found. Four outside pages (two on ACM, one each on IGN and Fandom) refuse automated checks and need
   opening by hand.
 - Every criterion statement matches the working document export word for word.
