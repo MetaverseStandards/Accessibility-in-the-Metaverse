@@ -59,18 +59,45 @@
   .pager { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 2rem; }
   code { font-size: .95em; }
   .site-footer p + p { margin-top: .5rem; }
+  .wide .wrap { max-width: 72rem; }
+  .crit { list-style: none; padding: 0; margin: .5rem 0 1.25rem; }
+  .crit li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .6rem 1rem; }
+  .crit p { margin: .2rem 0; max-width: 46rem; }
+  .crit .name { font-weight: 600; font-size: 1.05rem; }
+  [hidden] { display: none !important; }
+  .results h3 { margin: 1.25rem 0 .25rem; }
+  .results h4 { font-size: 1rem; margin: 1rem 0 .25rem; }
+  .results section:first-of-type h2 { margin-top: .75rem; }
+  #count { font-weight: 600; margin: 0; }
+  #filters { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+  #filters .search, #filters legend, #filters summary { font-weight: 600; }
+  #filters summary { padding: .35rem 0; margin-top: .5rem; cursor: pointer; }
+  #filters input[type=search] { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: .45rem .6rem; margin-top: .25rem; }
+  #filters fieldset { border: 0; padding: 0; margin: .75rem 0 0; min-width: 0; }
+  #filters legend { padding: 0; }
+  #filters label:not(.search) { display: block; padding: .2rem 0; }
+  #filters input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin: 0 .35rem 0 0; vertical-align: -.2rem; accent-color: var(--link); }
+  #filters button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: .4rem .9rem; margin-top: .75rem; cursor: pointer; }
+  #filters :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  @media (min-width: 60rem) {
+    .browse { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  }
+  .tooltip { position: absolute; z-index: 10; max-width: min(22rem, calc(100vw - 2rem)); background: var(--surface); color: var(--fg); border: 2px solid var(--link); border-radius: 8px; padding: .6rem .8rem; font-size: .95rem; line-height: 1.45; }
+  .tooltip strong, .tooltip .tip-source { display: block; }
+  .tooltip .tip-source { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
 </style>
+<script src="site.js" defer></script>
 </head>
-<body>
+<body class="page">
 <a class="skip" href="#main">Skip to main content</a>
 <div class="wrap">
-<header><p class="banner"><strong>Throwaway prototype for discussion.</strong> Structure, IDs, levels and layout have not been approved by the Accessibility in the Metaverse Working Group. <a href="../../../">Back to the site home page</a></p>
-<nav aria-label="Prototype"><ul class="nav" role="list"><li><a href="index.html">Prototype home</a></li><li><a href="section-audio-descriptions.html">Audio Descriptions</a></li><li><a href="levels.html">Levels compared</a></li><li><a href="example-cosmonious-high.html">Example: Cosmonious High</a></li></ul></nav></header>
+<header><p class="banner"><strong>Throwaway prototype for discussion.</strong> Structure, IDs, short names, levels and layout have not been approved by the Accessibility in the Metaverse Working Group. <a href="../../../">Back to the site home page</a></p>
+<nav aria-label="Prototype"><ul class="nav" role="list"><li><a href="index.html">Prototype home</a></li><li><a href="criteria.html" aria-current="true">Criteria</a></li><li><a href="example-cosmonious-high.html">Example</a></li><li><a href="levels.html">Levels</a></li><li><a href="../../glossary/index.html">Glossary</a></li></ul></nav></header>
 <main id="main" tabindex="-1">
-<nav aria-label="Breadcrumb"><ol class="crumbs"><li>Understanding</li><li>Multimodal Feedback</li><li><a href="section-audio-descriptions.html">Audio Descriptions</a></li><li><span aria-current="page">Triggered</span></li></ol></nav>
+<nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="criteria.html">Criteria</a></li><li><a href="criteria.html?topic=Understanding">Understanding</a></li><li>Multimodal Feedback</li><li><a href="section-audio-descriptions.html">Audio Descriptions</a></li><li><span aria-current="page">Triggered</span></li></ol></nav>
 <h1>Audio Descriptions: Triggered</h1>
-<p class="meta">Criterion ID: <code>audio-descriptions-triggered</code> (prototype only)</p>
-<blockquote class="statement"><p>The application offers <a class="term" href="../../glossary/index.html#audio-description">audio descriptions</a> for important visual events (e.g. characters entering or leaving, major environmental changes, proximity to interactables).</p></blockquote>
+<p class="meta">Criterion ID: <code>audio-descriptions-triggered</code> (prototype only).</p>
+<blockquote class="statement"><p>The <a class="term" href="../../glossary/index.html#application" aria-describedby="tip-application">application</a> offers <a class="term" href="../../glossary/index.html#audio-description" aria-describedby="tip-audio-description">audio descriptions</a> for important visual events (e.g. characters entering or leaving, major environmental changes, proximity to interactables).</p></blockquote>
 
 <h2>Level <span class="flag">illustrative, not reviewed</span></h2>
 <p class="level">Intermediate</p>
@@ -79,9 +106,10 @@
 <thead><tr><th scope="col">Input</th><th scope="col">Value</th></tr></thead>
 <tbody><tr><th scope="row">Reach<span class="hint">How many people it helps</span></th><td>Medium</td></tr><tr><th scope="row">Impact<span class="hint">How much it matters to the people it helps</span></th><td>High</td></tr><tr><th scope="row">Cost<span class="hint">How much effort it takes to build</span></th><td>Medium</td></tr><tr><th scope="row">Implemented<span class="hint">Whether any product does it yet</span></th><td>Yes</td></tr><tr><th scope="row">Testable<span class="hint">Whether a tester can give a clear pass or fail</span></th><td>Partly</td></tr></tbody>
 </table>
-<p>Version 1.0 label: Requirement. <a href="levels.html">Compare the two systems</a>.</p>
+<p><a href="levels.html">Compare levels with the version 1.0 labels</a>.</p>
+<p>Version 1.0 label: Requirement</p>
 <h2>Tags <span class="flag">copied from the section, not reviewed</span></h2>
-<dl class="key"><div><dt>Access need</dt><dd>Hearing, Cognitive</dd></div><div><dt>Platform</dt><dd>Not recorded</dd></div><div><dt>Responsibility</dt><dd>Developer</dd></div></dl>
+<dl class="key"><div><dt>Access need</dt><dd><a href="criteria.html?need=Hearing">Hearing</a>, <a href="criteria.html?need=Cognitive">Cognitive</a></dd></div><div><dt>Platform</dt><dd>Not recorded</dd></div><div><dt>Responsibility</dt><dd><a href="criteria.html?resp=Developer">Developer</a></dd></div></dl>
 <h2>References <span class="flag">copied from the section, not reviewed</span></h2>
 <ul><li><a href="https://www.w3.org/WAI/media/av/description/">W3C: Description of Visual Information</a></li><li><a href="https://xraccess.org/towards-building-accessible-virtual-worlds-xr-for-all-and-vrsight/">Towards Building Accessible Virtual Worlds: XR for All and VRSight</a></li><li><a href="https://dl.acm.org/doi/abs/10.1145/3597638.3608381">Beyond Audio Description: Exploring 360° Video Accessibility with Blind and Low Vision Users Through Collaborative Creation</a></li><li><a href="https://ceal.cs.columbia.edu/rad/">The Racing Auditory Display (RAD) | CEAL</a></li><li><a href="https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/111#implementation-guidelines">Xbox Accessibility Guidelines</a></li><li><a href="https://adp.acb.org/draft-guidance-gaming-ad-now-open-public-comment">ADP Gaming Project</a></li></ul>
 <h2>Examples that meet this criterion</h2>
@@ -93,7 +121,7 @@
 </main>
 <footer class="site-footer">
   <p>© 2026 Metaverse Standards Forum, Inc. Text is under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and code under the <a href="https://github.com/MetaverseStandards/Accessibility-in-the-Metaverse/blob/main/LICENSE">MIT License</a>. MSF logos are trademarks of the Metaverse Standards Forum.</p>
-  <p>Built using Claude, an AI model made by Anthropic. Criterion statements are copied from the working document; levels, review values and notes were drafted with Claude and have not been reviewed.</p>
+  <p>Built using Claude, an AI model made by Anthropic. Criterion statements are copied from the working document; most short names, and all levels, review values and notes, were drafted with Claude and have not been reviewed.</p>
   <ul class="footer-links" role="list">
     <li><a href="https://metaverse-standards.org/privacy-policy">Privacy Policy</a></li>
     <li><a href="https://metaverse-standards.org/terms-of-use/">Terms of Use</a></li>
@@ -101,5 +129,7 @@
   </ul>
 </footer>
 </div>
+<div hidden id="tip-application"><strong>application</strong> <span>The software, including its content and interface, that a person uses to take part in an extended reality experience.</span> <span class="tip-source">MSF draft definition, not approved.</span></div>
+<div hidden id="tip-audio-description"><strong>audio description</strong> <span>Uses the WCAG 2.2 definition of “audio description”. WCAG&#x27;s definition is about a soundtrack. An XR application may not have a fixed soundtrack, so a description may be triggered by what a person does or what is near them.</span> <span class="tip-source">The glossary entry links to the definition.</span></div>
 </body>
 </html>

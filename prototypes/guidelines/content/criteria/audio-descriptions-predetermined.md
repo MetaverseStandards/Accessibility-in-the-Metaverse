@@ -2,8 +2,8 @@
 id: audio-descriptions-predetermined
 shortName: Predetermined
 section: audio-descriptions
-statement: The application offers [audio descriptions](glossary:audio-description) that describe the visual content for predetermined content (e.g. 360 video, cinematics).
-v1Conformance: Requirement
+statement: The application offers audio descriptions that describe the visual content for predetermined content (e.g. 360 video, cinematics).
+v1Conformance: [Requirement]
 v1Experimental: no
 level: Basic
 review:

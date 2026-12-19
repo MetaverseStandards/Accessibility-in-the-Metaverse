@@ -2,8 +2,8 @@
 id: audio-descriptions-triggered
 shortName: Triggered
 section: audio-descriptions
-statement: The application offers [audio descriptions](glossary:audio-description) for important visual events (e.g. characters entering or leaving, major environmental changes, proximity to interactables).
-v1Conformance: Requirement
+statement: The application offers audio descriptions for important visual events (e.g. characters entering or leaving, major environmental changes, proximity to interactables).
+v1Conformance: [Requirement]
 v1Experimental: no
 level: Intermediate
 review:

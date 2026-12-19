@@ -59,22 +59,49 @@
   .pager { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 2rem; }
   code { font-size: .95em; }
   .site-footer p + p { margin-top: .5rem; }
+  .wide .wrap { max-width: 72rem; }
+  .crit { list-style: none; padding: 0; margin: .5rem 0 1.25rem; }
+  .crit li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .6rem 1rem; }
+  .crit p { margin: .2rem 0; max-width: 46rem; }
+  .crit .name { font-weight: 600; font-size: 1.05rem; }
+  [hidden] { display: none !important; }
+  .results h3 { margin: 1.25rem 0 .25rem; }
+  .results h4 { font-size: 1rem; margin: 1rem 0 .25rem; }
+  .results section:first-of-type h2 { margin-top: .75rem; }
+  #count { font-weight: 600; margin: 0; }
+  #filters { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+  #filters .search, #filters legend, #filters summary { font-weight: 600; }
+  #filters summary { padding: .35rem 0; margin-top: .5rem; cursor: pointer; }
+  #filters input[type=search] { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: .45rem .6rem; margin-top: .25rem; }
+  #filters fieldset { border: 0; padding: 0; margin: .75rem 0 0; min-width: 0; }
+  #filters legend { padding: 0; }
+  #filters label:not(.search) { display: block; padding: .2rem 0; }
+  #filters input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin: 0 .35rem 0 0; vertical-align: -.2rem; accent-color: var(--link); }
+  #filters button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: .4rem .9rem; margin-top: .75rem; cursor: pointer; }
+  #filters :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  @media (min-width: 60rem) {
+    .browse { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  }
+  .tooltip { position: absolute; z-index: 10; max-width: min(22rem, calc(100vw - 2rem)); background: var(--surface); color: var(--fg); border: 2px solid var(--link); border-radius: 8px; padding: .6rem .8rem; font-size: .95rem; line-height: 1.45; }
+  .tooltip strong, .tooltip .tip-source { display: block; }
+  .tooltip .tip-source { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
 </style>
+<script src="site.js" defer></script>
 </head>
-<body>
+<body class="page">
 <a class="skip" href="#main">Skip to main content</a>
 <div class="wrap">
-<header><p class="banner"><strong>Throwaway prototype for discussion.</strong> Structure, IDs, levels and layout have not been approved by the Accessibility in the Metaverse Working Group. <a href="../../../">Back to the site home page</a></p>
-<nav aria-label="Prototype"><ul class="nav" role="list"><li><a href="index.html">Prototype home</a></li><li><a href="section-audio-descriptions.html">Audio Descriptions</a></li><li><a href="levels.html" aria-current="page">Levels compared</a></li><li><a href="example-cosmonious-high.html">Example: Cosmonious High</a></li></ul></nav></header>
+<header><p class="banner"><strong>Throwaway prototype for discussion.</strong> Structure, IDs, short names, levels and layout have not been approved by the Accessibility in the Metaverse Working Group. <a href="../../../">Back to the site home page</a></p>
+<nav aria-label="Prototype"><ul class="nav" role="list"><li><a href="index.html">Prototype home</a></li><li><a href="criteria.html">Criteria</a></li><li><a href="example-cosmonious-high.html">Example</a></li><li><a href="levels.html" aria-current="page">Levels</a></li><li><a href="../../glossary/index.html">Glossary</a></li></ul></nav></header>
 <main id="main" tabindex="-1">
 <h1>Levels compared</h1>
 <p>Version 1.0 labels each section Requirement or Best Practice, and marks some statements ⭐ experimental. One idea under discussion replaces these with one level per criterion: Basic, Intermediate or Advanced, adapted from the <a href="https://gameaccessibilityguidelines.com/">Game Accessibility Guidelines</a>. Nothing has been decided.</p>
-<p class="note">Every level and review value on this page is illustrative. They were drafted to show the layout and have not been reviewed by the group. Advanced is not meant to read as optional.</p>
+<p class="note">Every level and review value on this page is illustrative. They were drafted to show the layout and have not been reviewed by the group. Advanced is not meant to read as optional. Only the Audio Descriptions criteria have drafted levels so far.</p>
 <div class="scroll" role="region" aria-labelledby="levels-caption" tabindex="0">
 <table>
 <caption id="levels-caption">Audio Descriptions criteria under both systems</caption>
 <thead><tr><th scope="col">Criterion</th><th scope="col">Version 1.0 label</th><th scope="col">Proposed level</th><th scope="col">Reach</th><th scope="col">Impact</th><th scope="col">Cost</th><th scope="col">Implemented</th><th scope="col">Testable</th></tr></thead>
-<tbody><tr><th scope="row"><a href="criterion-audio-descriptions-predetermined.html">Predetermined</a></th><td>Requirement</td><td>Basic</td><td>Medium</td><td>High</td><td>Low to medium</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row"><a href="criterion-audio-descriptions-triggered.html">Triggered</a></th><td>Requirement</td><td>Intermediate</td><td>Medium</td><td>High</td><td>Medium</td><td>Yes</td><td>Partly</td></tr><tr><th scope="row"><a href="criterion-audio-descriptions-on-demand.html">On Demand</a></th><td>Requirement ⭐</td><td>Advanced</td><td>Medium</td><td>High</td><td>High</td><td>Not widely</td><td>Partly</td></tr></tbody>
+<tbody><tr><th scope="row"><a href="criterion-audio-descriptions-predetermined.html">Predetermined</a></th><td>Requirement</td><td>Basic</td><td>Medium</td><td>High</td><td>Low to medium</td><td>Yes</td><td>Yes</td></tr><tr><th scope="row"><a href="criterion-audio-descriptions-triggered.html">Triggered</a></th><td>Requirement</td><td>Intermediate</td><td>Medium</td><td>High</td><td>Medium</td><td>Yes</td><td>Partly</td></tr><tr><th scope="row"><a href="criterion-audio-descriptions-on-demand.html">On Demand</a></th><td>Requirement ⭐ Experimental</td><td>Advanced</td><td>Medium</td><td>High</td><td>High</td><td>Not widely</td><td>Partly</td></tr></tbody>
 </table>
 </div>
 <h2>What the review inputs mean</h2>
@@ -82,7 +109,7 @@
 </main>
 <footer class="site-footer">
   <p>© 2026 Metaverse Standards Forum, Inc. Text is under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and code under the <a href="https://github.com/MetaverseStandards/Accessibility-in-the-Metaverse/blob/main/LICENSE">MIT License</a>. MSF logos are trademarks of the Metaverse Standards Forum.</p>
-  <p>Built using Claude, an AI model made by Anthropic. Criterion statements are copied from the working document; levels, review values and notes were drafted with Claude and have not been reviewed.</p>
+  <p>Built using Claude, an AI model made by Anthropic. Criterion statements are copied from the working document; most short names, and all levels, review values and notes, were drafted with Claude and have not been reviewed.</p>
   <ul class="footer-links" role="list">
     <li><a href="https://metaverse-standards.org/privacy-policy">Privacy Policy</a></li>
     <li><a href="https://metaverse-standards.org/terms-of-use/">Terms of Use</a></li>
@@ -90,5 +117,6 @@
   </ul>
 </footer>
 </div>
+
 </body>
 </html>

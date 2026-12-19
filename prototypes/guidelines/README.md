@@ -1,39 +1,56 @@
-# Guidelines prototype: Audio Descriptions
+# Guidelines prototype: browsing and filtering
 
-A throwaway prototype that builds one section of the MSF XR Accessibility Guidelines as web pages. It exists to try
-out how the content could be stored and how pages could link to each other. Nothing here is approved: IDs, field
-names, levels and layout are all open, and the working group may discard all of it.
+A throwaway prototype that builds ten sections (55 criteria) of the MSF XR Accessibility Guidelines as web pages. It
+exists to try out how people could browse and filter the criteria, and how pages could link to each other. Nothing here
+is approved: IDs, short names, field names, levels and layout are all open, and the working group may discard all of it.
 
-Open `site/index.html` to see the pages.
+Open `site/index.html` to see the pages, or `site/criteria.html` to go straight to the filters.
 
 ## What it tries out
 
-- **The criterion as the basic unit.** Each ✅ statement has its own file and page, with its own level, tags and
-  references.
-- **One level per criterion.** Basic, Intermediate or Advanced, with the review inputs behind it (reach, impact, cost,
-  implemented, testable). `site/levels.html` shows them next to the version 1.0 labels.
-- **Links both ways.** A criterion lists the examples that meet it, an example lists its criteria, and criteria link
-  to terms in the [glossary prototype](../glossary/).
+- **Browsing and filtering.** `site/criteria.html` lists every criterion by topic and section. Search covers the short
+  name, statement, section and topic. Choices in one filter group widen the results, and different groups narrow them.
+  The address holds the current choices, so a filtered list can be shared, and tags on criterion pages link to one.
+  Without scripts, the page lists everything.
+- **Glossary tooltips.** Any term or alias in the [glossary prototype](../glossary/) becomes a link the first time it
+  appears in a statement or paragraph. Hovering over it or reaching it with the Tab key shows a tooltip. Esc closes it.
+  On a touch screen, tapping goes to the glossary entry.
+- **The criterion as the basic unit.** Each ✅ statement has its own file and page, with its own tags and references.
+- **One level per criterion**, on Audio Descriptions only. `site/levels.html` shows them next to the version 1.0 labels.
+- **Links both ways.** A criterion lists the examples that meet it, and an example lists its criteria.
 - **Markdown files with front matter**, built into plain HTML by a short Python script with no dependencies.
+
+## Known limits
+
+- **Most tooltips can't show a definition yet.** Only 6 of the 18 glossary terms have their own definition or a quote.
+  The rest adopt WCAG or MSF definitions, which the glossary links to but doesn't copy. Their tooltips say whose
+  definition is used and add our note, if there is one.
+- **Tag filters work by section, not by criterion.** The working document records tags once per section.
+- **There is no level or platform filter.** Only three criteria have a drafted level, and these sections record no platform.
+- **Glossary links add many Tab stops** to the criteria page, mostly for the word "application".
 
 ## Where the content comes from
 
-- Criterion statements, the section's Tags line, references and the Cosmonious High text are copied from the accepted
-  text of the working document as of the 20 November 2026 export. Pending suggestions are left out.
-- The working document's tags and references are recorded once per section. Here they are copied to each criterion
-  and marked "not reviewed".
-- **Levels, review values and open questions were drafted with Claude** to show the layout. They have not been
-  reviewed, and every page says so.
+- Criterion statements, Tags lines, references and the Cosmonious High text are copied from the accepted text of the
+  working document as of the 20 November 2026 export. Pending suggestions are left out.
+- Where the document starts a sentence once for a whole list ("The application:"), each statement repeats it.
+- Reference lists keep only entries with a link. Subheadings and quoted WCAG text in them are left out, and so is the
+  second link of one entry with two.
+- Tags and references are copied from the section to each criterion and marked "not reviewed". Tags outside the usual
+  access needs and responsibilities ("Identity", "Platform") appear on the section page but not in the filters.
+- **Most short names, and all levels, review values and open questions, were drafted with Claude.** So were three of the
+  matches between Cosmonious High and criteria. None have been reviewed, and the pages say so.
 
 ## Files
 
 ```
 content/
-  sections/audio-descriptions.md     section: topic, subtopic, criteria in order
+  sections/*.md                      topic, subtopic, order, criteria in order
   criteria/*.md                      one file per criterion
   examples/cosmonious-high.md        an application and the criteria it meets
   references.md                      every reference once, by ID
 template.html                        page layout
+site.js                              tooltips, search and filters
 build.py                             checks the content and writes site/
 site/                                generated pages; don't edit by hand
 ```
@@ -46,18 +63,27 @@ Edit a file in `content/`, then run:
 python build.py
 ```
 
-The build stops, writing nothing, if a criterion names a section, reference or glossary term that doesn't exist, or
-uses a level outside Basic, Intermediate and Advanced.
+The build stops, writing nothing, if a criterion names a section or reference that doesn't exist, or uses a tag, label
+or level outside the allowed lists.
 
 Front matter uses a small part of YAML only: `key: value`, `key: [a, b]`, and a key followed by indented `- item` or
-`sub: value` lines. Don't quote values. A references entry is `id: Title | https://address`. Inside a statement,
-`[words](glossary:term-id)` links to a glossary term.
+`sub: value` lines. Don't quote values. A references entry is `id: Title | https://address`.
+
+Glossary terms are found automatically, from `../glossary/terms.json`. If a word isn't meant as the glossary term, such
+as "a typical target is one to two lines", add the term's ID to the criterion: `notGlossary: [target]`.
 
 ## Checks run
 
-On 18 December 2026, on all seven pages: axe-core 4.14.1 in light and dark modes, link check, heading order, reflow
-at 320px and 640px wide, text spacing, and keyboard focus order on one criterion page. No problems were found. One
-outside link (ACM Digital Library) refuses automated checks and needs checking by hand.
+On 18 December 2026:
 
-Not tested: screen readers, real browser zoom, forced colors, touch, other browsers. The pages have no scripts or
-animation.
+- All 69 pages, light mode, at 1280, 640 and 320px wide, and dark mode at 1280px: axe-core 4.14.1, reflow and text
+  spacing. No problems were found.
+- Tooltips: up to six on every page at each of those sizes. All opened and stayed inside the window. Hover, moving onto
+  the tooltip, Esc and keyboard focus were tried by hand on one criterion page.
+- Filters: each group, combined groups, search, no matches, clearing, and starting from a shared address.
+- Keyboard: the criteria page only. All 178 Tab stops showed a visible outline, in a sensible order.
+- Links: no broken ones found. Four outside pages (two on ACM, one each on IGN and Fandom) refuse automated checks and need
+  opening by hand.
+- Every criterion statement matches the working document export word for word.
+
+Not tested: screen readers, real browser zoom, forced colors, touch, other browsers. There is no animation.
