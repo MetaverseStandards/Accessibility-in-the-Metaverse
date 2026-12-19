@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Virtual Motion: Non-visual motion feedback – Guidelines prototype</title>
+<!-- Generated page: edit the files in content/ or template.html, then run build.py. -->
+<style>
+  :root { --bg: #f2f5f9; --surface: #fff; --fg: #141a26; --muted: #485268; --line: #cfd6e2; --link: #1d4fd7; --note: #e6eaf2; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #10141c; --surface: #181e29; --fg: #e8ecf3; --muted: #a3aec2; --line: #2b3445; --link: #8db4ff; --note: #232b3a; color-scheme: dark; }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  .wrap { max-width: 46rem; margin-inline: auto; padding: 1.5rem 1rem 4rem; overflow-wrap: break-word; }
+  .banner { border: 2px solid var(--link); border-radius: 8px; padding: .75rem 1rem; background: var(--surface); margin: 0; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 1.5rem 0 .5rem; }
+  h2 { font-size: 1.3rem; line-height: 1.3; margin: 2rem 0 .5rem; }
+  h3 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 .25rem; }
+  article h2 { margin-top: 0; }
+  p { margin: .5rem 0; }
+  a { color: var(--link); text-underline-offset: .15em; }
+  a.term { text-decoration-style: dotted; text-decoration-thickness: 2px; }
+  a:focus-visible, article:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+  article { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1rem 0; scroll-margin-top: 1rem; }
+  article > span[id] { scroll-margin-top: 2rem; }
+  article:target, article:has(> span:target) { border: 3px solid var(--link); }
+  .meta { color: var(--muted); margin: .1rem 0; }
+  .note { background: var(--note); border-radius: 6px; padding: .6rem .8rem; }
+  .index { columns: 14rem; padding-left: 1.2rem; }
+  .index li { padding-block: .15rem; }
+  .key { margin: 0; }
+  .key div { margin: .35rem 0; }
+  .key dt { font-weight: 600; display: inline; }
+  .key dt::after { content: ": "; }
+  .key dd { display: inline; margin: 0; }
+  .skip { position: absolute; left: -999rem; }
+  .skip:focus { position: static; }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; color: var(--muted); font-size: .9rem; }
+  .site-footer p { margin: 0; }
+  .footer-links { list-style: none; padding: 0; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+  .nav { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
+  .nav a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
+  .crumbs { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; color: var(--muted); }
+  .crumbs li + li::before { content: "›"; padding: 0 .5rem; }
+  .statement { background: var(--surface); border-left: 6px solid var(--link); margin: 1rem 0; padding: .5rem 1rem; font-size: 1.1rem; }
+  .flag { display: inline-block; font-size: .85rem; font-weight: 600; color: var(--fg); background: var(--note); border: 1px dashed var(--muted); border-radius: 4px; padding: 0 .4rem; vertical-align: middle; }
+  .level { font-size: 1.4rem; font-weight: 700; margin: .25rem 0 .75rem; }
+  h2.small { font-size: 1.05rem; margin: 0 0 .25rem; }
+  .note ul { margin: .25rem 0; }
+  table { border-collapse: collapse; margin: .75rem 0; background: var(--surface); }
+  caption { text-align: left; font-weight: 600; padding-bottom: .35rem; }
+  th, td { border: 1px solid var(--line); padding: .35rem .6rem; text-align: left; vertical-align: top; }
+  .hint { display: block; font-weight: 400; color: var(--muted); font-size: .9rem; }
+  .scroll { overflow-x: auto; }
+  .scroll:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+  .crit li { margin: .5rem 0; }
+  .pager { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; margin-top: 2rem; }
+  code { font-size: .95em; }
+  .site-footer p + p { margin-top: .5rem; }
+  .wide .wrap { max-width: 72rem; }
+  .crit { list-style: none; padding: 0; margin: .5rem 0 1.25rem; }
+  .crit li { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .6rem 1rem; }
+  .crit p { margin: .2rem 0; max-width: 46rem; }
+  .crit .name { font-weight: 600; font-size: 1.05rem; }
+  [hidden] { display: none !important; }
+  .results h3 { margin: 1.25rem 0 .25rem; }
+  .results h4 { font-size: 1rem; margin: 1rem 0 .25rem; }
+  .results section:first-of-type h2 { margin-top: .75rem; }
+  #count { font-weight: 600; margin: 0; }
+  #filters { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; }
+  #filters .search, #filters legend, #filters summary { font-weight: 600; }
+  #filters summary { padding: .35rem 0; margin-top: .5rem; cursor: pointer; }
+  #filters input[type=search] { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: .45rem .6rem; margin-top: .25rem; }
+  #filters fieldset { border: 0; padding: 0; margin: .75rem 0 0; min-width: 0; }
+  #filters legend { padding: 0; }
+  #filters label:not(.search) { display: block; padding: .2rem 0; }
+  #filters input[type=checkbox] { width: 1.15rem; height: 1.15rem; margin: 0 .35rem 0 0; vertical-align: -.2rem; accent-color: var(--link); }
+  #filters button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; padding: .4rem .9rem; margin-top: .75rem; cursor: pointer; }
+  #filters :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  @media (min-width: 60rem) {
+    .browse { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+  }
+  .tooltip { position: absolute; z-index: 10; max-width: min(22rem, calc(100vw - 2rem)); background: var(--surface); color: var(--fg); border: 2px solid var(--link); border-radius: 8px; padding: .6rem .8rem; font-size: .95rem; line-height: 1.45; }
+  .tooltip strong, .tooltip .tip-source { display: block; }
+  .tooltip .tip-source { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+</style>
+<script src="site.js" defer></script>
+</head>
+<body class="page">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="wrap">
+<header><p class="banner"><strong>Throwaway prototype for discussion.</strong> Structure, IDs, short names, levels and layout have not been approved by the Accessibility in the Metaverse Working Group. <a href="../../../">Back to the site home page</a></p>
+<nav aria-label="Prototype"><ul class="nav" role="list"><li><a href="index.html">Prototype home</a></li><li><a href="criteria.html" aria-current="true">Criteria</a></li><li><a href="example-cosmonious-high.html">Example</a></li><li><a href="levels.html">Levels</a></li><li><a href="../../glossary/index.html">Glossary</a></li></ul></nav></header>
+<main id="main" tabindex="-1">
+<nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="criteria.html">Criteria</a></li><li><a href="criteria.html?topic=Navigation">Navigation</a></li><li><a href="section-virtual-motion.html">Virtual Motion</a></li><li><span aria-current="page">Non-visual motion feedback</span></li></ol></nav>
+<h1>Virtual Motion: Non-visual motion feedback</h1>
+<p class="meta">Criterion ID: <code>virtual-motion-non-visual-motion-feedback</code> (prototype only). The short name was drafted with Claude and not reviewed.</p>
+<blockquote class="statement"><p>The <a class="term" href="../../glossary/index.html#application" aria-describedby="tip-application">application</a> provides users with non-visual motion feedback. Examples include footstep sounds while in motion and collision sounds that differ based on what is collided with. Cross reference Avoid Sensory Overload, Notifications, and Initial Customization</p></blockquote>
+
+<h2>Level</h2>
+<p>Not drafted yet. <a href="levels.html">See how levels could work</a>.</p>
+<p>Version 1.0 label: Requirement</p>
+<h2>Tags <span class="flag">copied from the section, not reviewed</span></h2>
+<dl class="key"><div><dt>Access need</dt><dd><a href="criteria.html?need=Vision">Vision</a>, <a href="criteria.html?need=Physical">Physical</a>, <a href="criteria.html?need=Cognitive">Cognitive</a></dd></div><div><dt>Platform</dt><dd>Not recorded</dd></div><div><dt>Responsibility</dt><dd><a href="criteria.html?resp=Developer">Developer</a>, <a href="criteria.html?resp=Platform+Owner">Platform Owner</a></dd></div></dl>
+<h2>References <span class="flag">copied from the section, not reviewed</span></h2>
+<ul><li><a href="https://locomotionvault.github.io/">Locomotion Vault</a></li><li><a href="https://xraccess.org/scene-weaving-an-interactional-metaphor-to-enable-blind-users-experience-in-3d-virtual-environments/">Scene Weaving: An Interactional Metaphor to Enable Blind Users’ Experience in 3D Virtual Environments - XR Access</a></li><li><a href="https://owlchemylabs.com/blog/owlchemy-labs-shares-the-first-of-its-kind-vision-accessibility-update-for-cosmonious-high">Owlchemy Labs Shares a First of It&#x27;s Kind Vision Accessibility Update for Cosmonious High</a></li><li><a href="https://doi.org/10.3390/virtualworlds4020025">Creating Non-Visual Non-Verbal Social Interactions in Virtual Reality</a></li></ul>
+<h2>Examples that meet this criterion</h2>
+<p>No examples listed yet.</p>
+
+<h2>Feedback</h2>
+<p><a href="https://docs.google.com/forms/d/e/1FAIpQLScDzfwDg7QkALQpBUcLN0_e98N1JuW69kF8vFD1XDPMyIB57w/viewform">Send feedback on this criterion</a> through the group's feedback form. Please name the criterion ID.</p>
+<nav aria-label="Criteria in this section"><ul class="pager" role="list"><li>Previous: <a href="criterion-virtual-motion-location-and-orientation.html">Location and orientation</a></li></ul></nav>
+</main>
+<footer class="site-footer">
+  <p>© 2026 Metaverse Standards Forum, Inc. Text is under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> and code under the <a href="https://github.com/MetaverseStandards/Accessibility-in-the-Metaverse/blob/main/LICENSE">MIT License</a>. MSF logos are trademarks of the Metaverse Standards Forum.</p>
+  <p>Definitions quoted from <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, a W3C Recommendation, are Copyright © 2020-2024 <a href="https://www.w3.org/">World Wide Web Consortium</a> and used under the <a href="https://www.w3.org/copyright/document-license-2023/">W3C Document License</a>. Other quoted definitions belong to their sources. CC BY-SA 4.0 does not cover any of them.</p>
+  <p>Built using Claude, an AI model made by Anthropic. Criterion statements are copied from the working document; most short names, and all levels, review values and notes, were drafted with Claude and have not been reviewed.</p>
+  <ul class="footer-links" role="list">
+    <li><a href="https://metaverse-standards.org/privacy-policy">Privacy Policy</a></li>
+    <li><a href="https://metaverse-standards.org/terms-of-use/">Terms of Use</a></li>
+    <li><a href="https://metaverse-standards.org/about/logos-trademarks-and-guidelines/">Logos and Trademarks</a></li>
+  </ul>
+</footer>
+</div>
+<div hidden id="tip-application"><strong>application</strong> <span>The software, including its content and interface, that a person uses to take part in an extended reality experience.</span> <span class="tip-source">MSF draft definition, not approved.</span></div>
+</body>
+</html>

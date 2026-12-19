@@ -108,7 +108,7 @@ def check_sources(data):
                 errors.append(f'"{t["term"]}": {url} is not the page for "{word}"')
             quote = t.get("quote")
             if quote and r is t.get("definitionFrom"):
-                plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))
+                plain = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", text)))
                 if quote not in plain:
                     errors.append(f'"{t["term"]}": the quoted definition no longer matches {url}')
     return errors, len(pages)
@@ -138,6 +138,7 @@ def glossary_page(data, criteria):
     out = [
         "<h1>Glossary prototype</h1>",
         "<p>Each term has its own permanent link, and points to the WCAG or MSF definition it uses or differs from. "
+        "Quoted definitions are word for word, but leave out the source's notes and examples. "
         'See the terms in use on the <a href="sample-criteria.html">sample criteria page</a>.</p>',
         '<h2>How each term relates to its sources</h2>\n<dl class="key">',
     ]
@@ -157,7 +158,8 @@ def glossary_page(data, criteria):
             out.append(f'<p><strong>Draft definition:</strong> {esc(t["definition"])}</p>')
         else:
             src = source_link(data, t["definitionFrom"])
-            body = f'<q>{esc(t["quote"])}</q> ({src})' if t.get("quote") else src
+            origin = f', from {esc(t["quoteOrigin"])}' if t.get("quoteOrigin") else ""
+            body = f'<q>{esc(t["quote"])}</q> ({src}{origin})' if t.get("quote") else src
             out.append(f"<p><strong>Definition:</strong> {body}</p>")
         for n in t.get("notes", []):
             out.append(f'<p class="note"><strong>Draft note:</strong> {esc(n)}</p>')

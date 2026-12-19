@@ -15,9 +15,20 @@ folder).
 
 ## What it leaves out
 
-- **Source definitions.** Entries link to WCAG and MSF instead of copying their text, because their text is under its own licenses.
-  One short MSF quote ("immersive") shows how a quoted definition would look.
+- **The definition of "head-mounted display".** The MSF Glossary takes it from an ISO report (ISO/TR 9241-380), so the
+  entry links to it. Quoting it may need ISO's permission.
+- **Notes and examples from quoted definitions.** Only the definition itself is quoted.
 - **Most terms.** Only 18 are included.
+
+## Quoted definitions
+
+- 11 definitions are quoted word for word from WCAG 2.2, and one ("immersive") from the MSF Glossary.
+- The [W3C Document License](https://www.w3.org/copyright/document-license-2023/) allows copying with a link to the
+  document, its copyright notice and its status. The footer of every page gives these. Don't reword a quote, because the
+  license doesn't allow changed versions.
+- The MSF Glossary repository has no license file, and its "immersive" definition comes from the X3D standard
+  (ISO/IEC 19775-1). Check both before publishing more MSF quotes.
+- `python build.py --check-sources` stops if a quote no longer matches its source.
 
 ## Try it
 
